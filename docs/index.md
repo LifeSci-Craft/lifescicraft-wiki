@@ -1,4 +1,14 @@
-<img src="/covers/0_home__26.3WildernessBound.jpg" alt="LifeSci-Craft" class="hero-cover" width="1170" height="500" decoding="async" />
+---
+title: Wiki 主页
+---
+
+<div class="mc-hero">
+<img src="/covers/0_home__26.3WildernessBound.webp" alt="LifeSci-Craft" class="hero-cover" width="1170" height="500" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">LifeSci-Craft Wiki</h1>
+<p class="mc-hero-sub">生命科学大学生和朋友们的原版生存方块世界</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__wheat.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -6,28 +16,63 @@
 
 **欢迎来到 LifeSci-Craft Wiki**——一群生命科学大学生（及 TA 的朋友们）构建的方块世界。这里汇总了服务器的玩法说明、规则与常见问题，帮助你快速熟悉这个小小的「生态系统」。
 
-**使用提示**：本页各章节默认收起，点击标题即可展开。
+**使用提示**：常用入口与服务器概况已默认展开，其余板块点击标题即可展开。
 
 </div>
 </div>
 
 ## 快速导航
 
-<details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__compass_00.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />想了解什么？</span></summary>
+<div class="mc-grid">
+<a href="/guide/newbie" class="mc-card">
+<img src="/icons/item__map.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
+<div class="mc-card-body">
+<div class="mc-card-title">新玩家指南</div>
+<div class="mc-card-desc">入服前的准备、白名单与首次连入</div>
+</div>
+</a>
+<a href="/guide/rules" class="mc-card">
+<img src="/icons/item__written_book.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
+<div class="mc-card-body">
+<div class="mc-card-title">服务器规则</div>
+<div class="mc-card-desc">通用、生存、创造与镜像服约定</div>
+</div>
+</a>
+<a href="/features/" class="mc-card">
+<img src="/icons/item__golden_apple.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
+<div class="mc-card-body">
+<div class="mc-card-title">特殊功能</div>
+<div class="mc-card-desc">Carpet、投影共享、语音聊天与数据包</div>
+</div>
+</a>
+<a href="/commands" class="mc-card">
+<img src="/icons/block__redstone_torch.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
+<div class="mc-card-body">
+<div class="mc-card-title">常用指令</div>
+<div class="mc-card-desc">跨服切换、假人、计算器与镜像服控制</div>
+</div>
+</a>
+<a href="/guide/faq" class="mc-card">
+<img src="/icons/item__bell.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
+<div class="mc-card-body">
+<div class="mc-card-title">常见问题 FAQ</div>
+<div class="mc-card-desc">客户端、账号、死亡掉落与睡眠规则</div>
+</div>
+</a>
+<a href="/links" class="mc-card">
+<img src="/icons/item__recovery_compass_00.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
+<div class="mc-card-body">
+<div class="mc-card-title">相关链接</div>
+<div class="mc-card-desc">网页版排行榜与服务器常用入口</div>
+</div>
+</a>
+</div>
 
-- [新玩家指南](/guide/newbie)——入服前的准备与首次进入
-- [服务器规则](/guide/rules)——先读一遍，避免无意违规
-- [特殊功能](/features/)——Carpet、投影共享、语音聊天等
-- [常用指令](/commands)——跨服切换、假人、镜像服控制
-- [常见问题 FAQ](/guide/faq)——遇到问题先看这里
-- [相关链接](/links)——排行榜等网址
-
-</details>
+<McExpandAll />
 
 ## 服务器概况
 
-<details class="mc-section">
+<details class="mc-section" open>
 <summary><span class="mc-t"><img src="/icons/item__oak_sign.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />一眼看懂 LifeSci-Craft</span></summary>
 
 | 项目 | 内容 |

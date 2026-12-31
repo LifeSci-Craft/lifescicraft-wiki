@@ -2,7 +2,13 @@
 title: 数据包功能
 ---
 
-<img src="/covers/misc.jpg" alt="数据包功能" class="hero-cover" width="1140" height="565" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/misc.webp" alt="数据包功能" class="hero-cover" width="1140" height="565" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">数据包功能</h1>
+<p class="mc-hero-sub">纯服务端运行，进服即用的 5 项扩展</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__bundle.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -16,6 +22,8 @@ title: 数据包功能
 
 </div>
 </div>
+
+<McExpandAll />
 
 ## 一、自定义头颅合成（生存服专属）
 
@@ -50,7 +58,7 @@ title: 数据包功能
 给你的工具和武器一个展示位——不用再全部塞箱子里。地上最多放 2 件，墙上放 1 件，还能调整摆放角度。
 
 <figure class="feature-shot">
-<img src="/features/racks.png" alt="摆上工具与武器的武器架" width="1400" height="736" loading="lazy" decoding="async" />
+<img src="/features/racks.webp" alt="摆上工具与武器的武器架" width="1400" height="736" loading="lazy" decoding="async" />
 <figcaption>摆上工具与武器的武器架</figcaption>
 </figure>
 
@@ -85,7 +93,7 @@ title: 数据包功能
 让悬挂告示牌不再只能写字——还能在牌子上挂物品，用来做店招、路牌、纪念墙都很合适。
 
 <figure class="feature-shot">
-<img src="/features/hangsigns.jpg" alt="在悬挂告示牌上挂物品展示框的效果" width="1400" height="501" loading="lazy" decoding="async" />
+<img src="/features/hangsigns.webp" alt="在悬挂告示牌上挂物品展示框的效果" width="1400" height="501" loading="lazy" decoding="async" />
 <figcaption>在悬挂告示牌上挂物品展示框的效果</figcaption>
 </figure>
 

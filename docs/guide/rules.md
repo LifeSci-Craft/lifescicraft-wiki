@@ -2,7 +2,13 @@
 title: 服务器规则
 ---
 
-<img src="/covers/2_rules__VillageAndPillage.jpg" alt="服务器规则" class="hero-cover" width="1130" height="565" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/2_rules__VillageAndPillage.webp" alt="服务器规则" class="hero-cover" width="1130" height="565" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">服务器规则</h1>
+<p class="mc-hero-sub">适用全部子服的通用准则与管理约定</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__iron_chestplate.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -15,9 +21,11 @@ title: 服务器规则
 </div>
 </div>
 
+<McExpandAll />
+
 ## 通用规则
 
-<details class="mc-section">
+<details class="mc-section" open>
 <summary><span class="mc-t"><img src="/icons/item__book.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />所有子服都适用</span></summary>
 
 - **禁止恶意破坏他人建筑**：未经允许不得拆改、烧毁他人建筑，也不得用 TNT、岩浆、水流等方式破坏他人成果

@@ -2,7 +2,13 @@
 title: 相关链接
 ---
 
-<img src="/covers/links.jpg" alt="相关链接" class="hero-cover" width="1920" height="1080" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/links.webp" alt="相关链接" class="hero-cover" width="1920" height="1080" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">相关链接</h1>
+<p class="mc-hero-sub">网页排行榜与服务器常用外部入口</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__recovery_compass_00.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -15,7 +21,7 @@ title: 相关链接
 
 ## 排行榜
 
-<details class="mc-section">
+<details class="mc-section" open>
 <summary><span class="mc-t"><img src="/icons/item__gold_ingot.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />网页版榜单</span></summary>
 
 - **网页排行榜**：[https://mcrank.pau1am.xyz](https://mcrank.pau1am.xyz)

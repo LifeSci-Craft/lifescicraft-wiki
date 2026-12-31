@@ -363,6 +363,14 @@ details > *:not(summary):last-child {
   border-radius: 8px;
   border: 1px solid var(--vp-c-divider);
   display: block;
+  cursor: zoom-in;
+  transition: border-color 0.18s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .feature-shot img:hover {
+    border-color: var(--vp-c-brand-1);
+  }
 }
 
 .feature-shot figcaption {
@@ -377,7 +385,8 @@ details > *:not(summary):last-child {
   font-variant-ligatures: none;
 }
 
-/* 首页封面图 */
+/* ── 统一封面横幅与语义 H1 页头 ──────────────────────── */
+
 .hero-cover {
   width: 100%;
   height: auto;
@@ -385,6 +394,246 @@ details > *:not(summary):last-child {
   border: 1px solid var(--vp-c-divider);
   margin: 0 0 22px;
   display: block;
+}
+
+.mc-hero {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  max-height: 240px;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  margin: 0 0 22px;
+  background: var(--vp-c-bg-soft);
+}
+
+.mc-hero .hero-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  display: block;
+}
+
+.mc-hero-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px 22px;
+  background: linear-gradient(
+    to top,
+    rgba(12, 18, 15, 0.84) 0%,
+    rgba(12, 18, 15, 0.36) 52%,
+    rgba(12, 18, 15, 0.04) 100%
+  );
+}
+
+.vp-doc .mc-hero-title {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: clamp(20px, 2.8vw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.vp-doc .mc-hero-sub {
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 640px) {
+  .mc-hero {
+    aspect-ratio: 16 / 9;
+    max-height: 190px;
+  }
+
+  .mc-hero-overlay {
+    padding: 14px 16px;
+  }
+}
+
+/* ── 全部展开 / 收起工具条 ────────────────────────────── */
+
+.mc-expand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 10px;
+  font-size: 12.5px;
+  color: var(--vp-c-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-expand-btn {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.mc-expand-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+/* ── 双列图标导览卡片 ─────────────────────────────────── */
+
+.mc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 14px 0 22px;
+}
+
+.vp-doc a.mc-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform var(--mc-anim-dur-hover) var(--mc-anim-ease-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vp-doc a.mc-card:hover {
+    border-color: var(--vp-c-brand-1);
+    transform: translateY(-2px);
+  }
+}
+
+.vp-doc a.mc-card .mc-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  margin-top: 2px;
+  object-fit: contain;
+}
+
+.mc-card-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.mc-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--vp-c-text-1);
+}
+
+.mc-card-badge {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.mc-card-desc {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
+/* ── 实机截图灯箱预览 ─────────────────────────────────── */
+
+.mc-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 12, 10, 0.84);
+  backdrop-filter: blur(4px);
+}
+
+.mc-lightbox-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: min(94vw, 1280px);
+}
+
+.mc-lightbox-img {
+  max-width: min(94vw, 1280px);
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  background: var(--vp-c-bg);
+}
+
+.mc-lightbox-caption {
+  margin: 0;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: center;
+}
+
+.mc-lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(20, 26, 23, 0.72);
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mc-lightbox-close:hover {
+  background: rgba(47, 125, 82, 0.9);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 /* 「关于本 Wiki」页尾的服务器 logo —— 居中展示 */
@@ -808,6 +1057,13 @@ details > *:not(summary):last-child {
   /* 关掉切页淡入动画 */
   .VPContent.mc-page-enter {
     animation: none;
+  }
+
+  /* 导览卡片位移取消 */
+  .vp-doc a.mc-card,
+  .vp-doc a.mc-card:hover {
+    transition: none;
+    transform: none;
   }
 
   /* 左右侧导航的拨轮缩放：连同相邻项的联动一起取消 */

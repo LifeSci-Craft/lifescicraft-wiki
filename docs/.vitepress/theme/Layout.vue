@@ -1,6 +1,6 @@
 <script setup>
 /*
- * 自定义 Layout，叠加四项交互增强：
+ * 自定义 Layout，叠加五项交互增强：
  *
  * ① 切页正文轻淡入
  *    直接给 #VPContent 加快启轻淡入 + 微上浮，避免全屏遮罩引起的「新页闪 1 帧 + 空屏」。
@@ -12,10 +12,12 @@
  *
  * ④ 点击「不可展开的框」时给一次轻横向微抖反馈
  *    prefers-reduced-motion 与划选文字复制场景下跳过，且用 WeakMap + 超时兜底防止监听泄漏。
+ *
+ * ⑤ 实机截图点击放大预览（Lightbox）
  */
 import { useRouter } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import { nextTick, onMounted, onUnmounted, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const { Layout } = DefaultTheme
 const { route } = useRouter()
@@ -65,6 +67,35 @@ const playPageEnter = () => {
   enterTimer = setTimeout(finish, 240)
 }
 
+/* ── ⑤ 实机截图灯箱预览 ─────────────────────────────── */
+
+const lightbox = ref(null)
+
+const closeLightbox = () => {
+  if (!lightbox.value) return
+  lightbox.value = null
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = ''
+  }
+}
+
+const openLightbox = (img) => {
+  const fig = img.closest('figure.feature-shot')
+  const caption = fig?.querySelector('figcaption')?.textContent?.trim() || ''
+  lightbox.value = {
+    src: img.currentSrc || img.getAttribute('src') || '',
+    alt: img.getAttribute('alt') || caption || '功能截图',
+    caption,
+  }
+  document.body.style.overflow = 'hidden'
+}
+
+const onKeydown = (event) => {
+  if (event.key === 'Escape' && lightbox.value) {
+    closeLightbox()
+  }
+}
+
 /* ── ② 锚点 / 本地搜索跳转到折叠块内时自动展开 ─────── */
 
 let scrollRaf = 0
@@ -106,6 +137,7 @@ const openDetailsForHash = () => {
 watch(
   () => route.path,
   () => {
+    closeLightbox()
     nextTick(() => {
       playPageEnter()
       openDetailsForHash()
@@ -153,20 +185,26 @@ const onToggle = (event) => {
   summary.addEventListener('pointerleave', onLeave, { once: true })
 }
 
-/* ── ④ 点击不可展开的框：轻横抖反馈 ─────────────────── */
+/* ── ④ 点击不可展开的框：轻横抖反馈 + 截图灯箱委托 ──── */
 
 const NUDGE = 'mc-nudge'
 const NUDGE_SELECTOR = '.vp-doc .mc-head, .vp-doc .mc-note'
 const nudgeCleanups = new WeakMap()
 
 const onDocClick = (event) => {
+  const target = event.target
+  if (!(target instanceof Element)) return
+
+  const shotImg = target.closest('.vp-doc .feature-shot img')
+  if (shotImg instanceof HTMLImageElement) {
+    openLightbox(shotImg)
+    return
+  }
+
   if (prefersReducedMotion()) return
 
   const selection = window.getSelection()?.toString()
   if (selection && selection.length > 0) return
-
-  const target = event.target
-  if (!(target instanceof Element)) return
 
   if (target.closest('a, button, summary')) return
 
@@ -204,17 +242,20 @@ const onDocClick = (event) => {
 onMounted(() => {
   openDetailsForHash()
   window.addEventListener('hashchange', openDetailsForHash)
+  window.addEventListener('keydown', onKeydown)
   document.addEventListener('toggle', onToggle, true)
   document.addEventListener('click', onDocClick)
 })
 
 onUnmounted(() => {
   cancelPageEnter()
+  closeLightbox()
   if (scrollRaf) {
     cancelAnimationFrame(scrollRaf)
     scrollRaf = 0
   }
   window.removeEventListener('hashchange', openDetailsForHash)
+  window.removeEventListener('keydown', onKeydown)
   document.removeEventListener('toggle', onToggle, true)
   document.removeEventListener('click', onDocClick)
 })
@@ -222,4 +263,27 @@ onUnmounted(() => {
 
 <template>
   <Layout />
+  <Teleport to="body">
+    <div
+      v-if="lightbox"
+      class="mc-lightbox"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="lightbox.alt"
+      @click.self="closeLightbox"
+    >
+      <button
+        type="button"
+        class="mc-lightbox-close"
+        aria-label="关闭大图预览"
+        @click="closeLightbox"
+      >
+        ×
+      </button>
+      <div class="mc-lightbox-frame">
+        <img :src="lightbox.src" :alt="lightbox.alt" class="mc-lightbox-img" />
+        <p v-if="lightbox.caption" class="mc-lightbox-caption">{{ lightbox.caption }}</p>
+      </div>
+    </div>
+  </Teleport>
 </template>

@@ -1,13 +1,16 @@
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import Layout from './Layout.vue'
+import McExpandAll from './McExpandAll.vue'
 import './custom.css'
 
 export default {
   extends: DefaultTheme,
   Layout,
 
-  enhanceApp({ router }) {
+  enhanceApp({ app, router }) {
+    app.component('McExpandAll', McExpandAll)
+
     if (typeof window === 'undefined') return
 
     const root = document.documentElement

@@ -1,0 +1,54 @@
+<script setup lang="ts">
+import { useRoute } from 'vitepress'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
+const route = useRoute()
+const total = ref(0)
+const openCount = ref(0)
+
+const getDetails = (): HTMLDetailsElement[] => {
+  if (typeof document === 'undefined') return []
+  return Array.from(document.querySelectorAll<HTMLDetailsElement>('.vp-doc details'))
+}
+
+const syncCounts = () => {
+  const list = getDetails()
+  total.value = list.length
+  openCount.value = list.filter((el) => el.open).length
+}
+
+const toggleAll = () => {
+  const list = getDetails()
+  if (list.length === 0) return
+  const shouldOpen = openCount.value < total.value
+  list.forEach((el) => {
+    el.open = shouldOpen
+  })
+  syncCounts()
+}
+
+watch(
+  () => route.path,
+  () => {
+    nextTick(syncCounts)
+  },
+)
+
+onMounted(() => {
+  syncCounts()
+  document.addEventListener('toggle', syncCounts, true)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('toggle', syncCounts, true)
+})
+</script>
+
+<template>
+  <div v-if="total > 1" class="mc-expand-bar">
+    <span class="mc-expand-count">已展开 {{ openCount }} / {{ total }} 项</span>
+    <button type="button" class="mc-expand-btn" @click="toggleAll">
+      {{ openCount < total ? '展开全部' : '收起全部' }}
+    </button>
+  </div>
+</template>

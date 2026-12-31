@@ -2,7 +2,13 @@
 title: 基础指令
 ---
 
-<img src="/covers/4_command__ExplorationUpdate.jpg" alt="基础指令" class="hero-cover" width="2000" height="848" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/4_command__ExplorationUpdate.webp" alt="基础指令" class="hero-cover" width="2000" height="848" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">基础指令</h1>
+<p class="mc-hero-sub">以 / 开头的跨服切换与 Carpet 常用命令</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/block__command_block_front.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
