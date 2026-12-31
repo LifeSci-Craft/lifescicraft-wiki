@@ -2,10 +2,10 @@
 title: 服务端 Mod
 ---
 
-<img src="/covers/3_feature__TechnicallyUpdated.jpg" alt="服务端 Mod" class="hero-cover" />
+<img src="/covers/3_feature__TechnicallyUpdated.jpg" alt="服务端 Mod" class="hero-cover" width="1140" height="565" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/item__golden_apple.png" class="mc-icon" alt="" />
+<img src="/icons/item__golden_apple.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 本页介绍 LifeSci-Craft 装载的 **Mod / 服务端插件**——需要客户端或服务端安装模组才能生效的功能。
@@ -20,14 +20,14 @@ title: 服务端 Mod
 ## 一、地毯功能 Carpet（含 TIS / Gugle 附属）
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="https://minecraft.wiki/images/Red_Carpet_JE1_BE1.png" class="mc-icon" alt="" />技术向服务端模组</span></summary>
+<summary><span class="mc-t"><img src="https://minecraft.wiki/images/Red_Carpet_JE1_BE1.png" class="mc-icon" alt="" loading="lazy" decoding="async" />技术向服务端模组</span></summary>
 
 ### 这是什么
 
 Carpet 是一套不改变原版玩法的服务端模组：它给服务器加上技术向工具与性能优化，并开放一些便利指令。本服同时安装了它的两个扩展——**TIS Addition**（更多规则、日志与调试工具）与 **Gugle's Carpet Addition（GCA）**（假人管理与实用小功能）。
 
 <figure class="feature-shot">
-<img src="/features/carpet_gca.png" alt="右键假人即可打开它的物品栏（GCA）" />
+<img src="/features/carpet_gca.png" alt="右键假人即可打开它的物品栏（GCA）" width="704" height="882" loading="lazy" decoding="async" />
 <figcaption>右键假人即可打开它的物品栏（GCA）</figcaption>
 </figure>
 
@@ -55,14 +55,14 @@ Carpet 是一套不改变原版玩法的服务端模组：它给服务器加上�
 ## 二、投影共享 Syncmatica（配合 Litematica）
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/block__glass.png" class="mc-icon" alt="" />多人共用同一份蓝图</span></summary>
+<summary><span class="mc-t"><img src="/icons/block__glass.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />多人共用同一份蓝图</span></summary>
 
 ### 这是什么
 
 Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步步盖。Syncmatica 让投影能**在服务器里共享**：一个人上传，所有人都用同一份蓝图，不再需要互传文件。
 
 <figure class="feature-shot">
-<img src="/features/syncmatica.png" alt="服务器投影列表：在这里浏览和下载其他人分享的投影" />
+<img src="/features/syncmatica.png" alt="服务器投影列表：在这里浏览和下载其他人分享的投影" width="1400" height="900" loading="lazy" decoding="async" />
 <figcaption>服务器投影列表：在这里浏览和下载其他人分享的投影</figcaption>
 </figure>
 
@@ -84,14 +84,14 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 ## 三、图片转地图 Image2Map
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__painting.png" class="mc-icon" alt="" />把图片变成像素壁画</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__painting.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />把图片变成像素壁画</span></summary>
 
 ### 这是什么
 
 把任意一张图片渲染成**原版地图**，放进物品展示框就能当壁画、像素海报用，没装模组的原版客户端也能正常看到。
 
 <figure class="feature-shot">
-<img src="/features/image2map.png" alt="用图片生成的地图，装进展示框就是一幅像素壁画" />
+<img src="/features/image2map.png" alt="用图片生成的地图，装进展示框就是一幅像素壁画" width="1400" height="740" loading="lazy" decoding="async" />
 <figcaption>用图片生成的地图，装进展示框就是一幅像素壁画</figcaption>
 </figure>
 
@@ -122,7 +122,7 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 ## 四、快捷潜影盒 QuickShulker
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__shulker_shell.png" class="mc-icon" alt="" />不放下也能打开</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__shulker_shell.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />不放下也能打开</span></summary>
 
 ### 这是什么
 
@@ -131,7 +131,7 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 而且不止潜影盒：**工作台、切石机、末影箱、铁砧、收纳袋**都能这样开，等于把这一整类容器都变成了「随身打开」。
 
 <figure class="feature-shot">
-<img src="/features/quickshulker.png" alt="不放下潜影盒，也能直接打开查看里面的物品" />
+<img src="/features/quickshulker.png" alt="不放下潜影盒，也能直接打开查看里面的物品" width="1400" height="704" loading="lazy" decoding="async" />
 <figcaption>不放下潜影盒，也能直接打开查看里面的物品</figcaption>
 </figure>
 
@@ -161,7 +161,7 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 ## 五、排行榜 RankBoard
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__gold_ingot.png" class="mc-icon" alt="" />17 种指标 × 5 种周期</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__gold_ingot.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />17 种指标 × 5 种周期</span></summary>
 
 ### 这是什么
 
@@ -190,14 +190,14 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 ## 六、语音聊天 Simple Voice Chat
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__goat_horn.png" class="mc-icon" alt="" />带 3D 方位感的近距离语音</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__goat_horn.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />带 3D 方位感的近距离语音</span></summary>
 
 ### 这是什么
 
 游戏内语音聊天：按**距离远近**听到附近玩家说话，声音还带 3D 方位感；也可以创建频道，和远方的队友随时通话。
 
 <figure class="feature-shot">
-<img src="/features/voicechat.png" alt="按 V 打开的语音聊天菜单" />
+<img src="/features/voicechat.png" alt="按 V 打开的语音聊天菜单" width="1400" height="788" loading="lazy" decoding="async" />
 <figcaption>按 V 打开的语音聊天菜单</figcaption>
 </figure>
 
@@ -225,7 +225,7 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 ## 七、聊天互通（全服）
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__oak_sign.png" class="mc-icon" alt="" />三个子服消息实时同步</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__oak_sign.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />三个子服消息实时同步</span></summary>
 
 ### 这是什么
 
@@ -252,7 +252,7 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 ## 八、创世神 WorldEdit（创造服专属）
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__wooden_axe.png" class="mc-icon" alt="" />批量建造工具</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__wooden_axe.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />批量建造工具</span></summary>
 
 ### 这是什么
 

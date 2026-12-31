@@ -2,10 +2,10 @@
 title: 常用指令
 ---
 
-<img src="/covers/4_command__ExplorationUpdate.jpg" alt="常用指令" class="hero-cover" />
+<img src="/covers/4_command__ExplorationUpdate.jpg" alt="常用指令" class="hero-cover" width="2000" height="848" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/item__spyglass.png" class="mc-icon" alt="" />
+<img src="/icons/item__spyglass.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 本页汇总 LifeSci-Craft 的常用指令，随时按需查阅。指令均在游戏内聊天框输入。
@@ -16,7 +16,7 @@ title: 常用指令
 </div>
 
 <div class="mc-head">
-<img src="/icons/block__command_block_front.png" class="mc-icon" alt="" />
+<img src="/icons/block__command_block_front.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 
 ## 基础指令
 
@@ -29,7 +29,7 @@ title: 常用指令
 👉 **[查看基础指令 →](/commands/basic)**
 
 <div class="mc-head">
-<img src="/icons/block__command_block_side.png" class="mc-icon" alt="" />
+<img src="/icons/block__command_block_side.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 
 ## MCDR 相关命令
 

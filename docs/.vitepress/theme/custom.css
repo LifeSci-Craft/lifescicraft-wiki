@@ -20,9 +20,8 @@
   --vp-c-brand-soft: rgba(92, 201, 138, 0.16);
 }
 
-/* MC 物品贴图：保持像素感，不模糊 */
+/* MC 物品贴图：保持像素感，不模糊（仅作用于像素图标，避免实机截图出现锯齿） */
 img[src*='/icons/'],
-img[src*='/features/'],
 .mc-icon {
   image-rendering: pixelated;
 }
@@ -70,7 +69,7 @@ img[src*='/features/'],
  */
 .vp-doc .mc-head > h2 {
   margin: 0;
-  padding: 0;
+  padding: 0 1.2em 0 0;
   border: none;
   font-size: inherit;
   line-height: inherit;
@@ -78,12 +77,12 @@ img[src*='/features/'],
 }
 
 /* 标题自带的 # 锚点默认绝对定位在左上角（靠负 margin 露在标题外），
-   这里改为贴在标题文字右侧并垂直居中 */
+   这里改为贴在标题右侧预留的内边距内并垂直居中，避免压字 */
 .vp-doc .mc-head > h2 > .header-anchor {
   top: 50%;
   left: auto;
   right: 0;
-  margin-left: 0.35em;
+  margin-left: 0;
   transform: translateY(-50%);
 }
 
@@ -378,12 +377,12 @@ html.mc-smooth {
  * 遮罩用页面背景色铺满视口，随后淡出、露出新页面，
  * 观感上就是一次整体的「淡出 → 淡入」。
  *
- * ⚠ 时长需与 Layout.vue 中 setTimeout 的 500ms 保持同步。
+ * ⚠ 时长需与 Layout.vue 中 setTimeout 的 460ms 保持同步。
  */
 .mc-page-veil {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 19;
   pointer-events: none;
   opacity: 0;
   background: var(--vp-c-bg);
@@ -424,6 +423,7 @@ details > *:not(summary):last-child {
 
 .feature-shot img {
   width: 100%;
+  height: auto;
   border-radius: 8px;
   border: 1px solid var(--vp-c-divider);
   display: block;
@@ -444,6 +444,7 @@ details > *:not(summary):last-child {
 /* 首页封面图 */
 .hero-cover {
   width: 100%;
+  height: auto;
   border-radius: 10px;
   border: 1px solid var(--vp-c-divider);
   margin: 0 0 22px;
@@ -874,7 +875,7 @@ details > *:not(summary):last-child {
  */
 @media (prefers-reduced-motion: reduce) {
   details > summary::before,
-  details::details-content,
+  .vp-doc details::details-content,
   .vp-doc details > summary > .mc-t,
   .vp-doc details > *:not(summary) {
     transition: none;

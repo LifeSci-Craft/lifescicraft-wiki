@@ -1,7 +1,7 @@
-<img src="/covers/0_home__26.3WildernessBound.jpg" alt="LifeSci-Craft" class="hero-cover" />
+<img src="/covers/0_home__26.3WildernessBound.jpg" alt="LifeSci-Craft" class="hero-cover" width="1170" height="500" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/item__wheat.png" class="mc-icon" alt="" />
+<img src="/icons/item__wheat.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 **欢迎来到 LifeSci-Craft Wiki**——一群生命科学大学生（及 TA 的朋友们）构建的方块世界。这里汇总了服务器的玩法说明、规则与常见问题，帮助你快速熟悉这个小小的「生态系统」。
@@ -14,7 +14,7 @@
 ## 快速导航
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__compass_00.png" class="mc-icon" alt="" />想了解什么？</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__compass_00.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />想了解什么？</span></summary>
 
 - [新玩家指南](/guide/newbie)——入服前的准备与首次进入
 - [服务器规则](/guide/rules)——先读一遍，避免无意违规
@@ -28,7 +28,7 @@
 ## 服务器概况
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__oak_sign.png" class="mc-icon" alt="" />一眼看懂 LifeSci-Craft</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__oak_sign.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />一眼看懂 LifeSci-Craft</span></summary>
 
 | 项目 | 内容 |
 | --- | --- |
@@ -49,7 +49,7 @@
 ## 最新动态
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__firework_rocket.png" class="mc-icon" alt="" />更新记录</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__firework_rocket.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />更新记录</span></summary>
 
 - [服务器更新动态](/updates/server)——服务端功能与活动的变化
 - [客户端更新动态](/updates/client)——整合包、资源包与模组的变化
@@ -61,7 +61,7 @@
 ## 其他信息
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__bundle.png" class="mc-icon" alt="" />服务器后台的运作机制</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__bundle.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />服务器后台的运作机制</span></summary>
 
 这些是服务器后台的运作机制——日常游玩基本感受不到，但它们也是服务器能够稳定运行的一部分。
 
@@ -92,7 +92,7 @@
 ## 关于本 Wiki
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__writable_book.png" class="mc-icon" alt="" />本 Wiki 的信息</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__writable_book.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />本 Wiki 的信息</span></summary>
 
 <div class="meta-list">
 
@@ -104,6 +104,6 @@
 
 </div>
 
-<img src="/logo.png" alt="LifeSci-Craft 服务器 logo" class="mc-logo" />
+<img src="/logo.png" alt="LifeSci-Craft 服务器 logo" class="mc-logo" width="512" height="512" loading="lazy" decoding="async" />
 
 </details>

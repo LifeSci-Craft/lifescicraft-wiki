@@ -2,10 +2,10 @@
 title: 基础指令
 ---
 
-<img src="/covers/4_command__ExplorationUpdate.jpg" alt="基础指令" class="hero-cover" />
+<img src="/covers/4_command__ExplorationUpdate.jpg" alt="基础指令" class="hero-cover" width="2000" height="848" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/block__command_block_front.png" class="mc-icon" alt="" />
+<img src="/icons/block__command_block_front.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 本页收录**以 `/` 开头**的基础指令：原版指令，以及服务端向所有玩家开放的 Carpet 系指令。均在游戏内聊天框输入。
@@ -18,7 +18,7 @@ title: 基础指令
 ## 跨服切换
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__ender_pearl.png" class="mc-icon" alt="" />在三个子服之间移动</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__ender_pearl.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />在三个子服之间移动</span></summary>
 
 - **进入游戏默认在生存服（Survival）**：本服**没有大厅**，登录后直接进入生存服
 - `/server Survival` 切换到生存服
@@ -31,7 +31,7 @@ title: 基础指令
 ## 服务端指令（Carpet）
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/block__command_block_front.png" class="mc-icon" alt="" />已向所有玩家开放</span></summary>
+<summary><span class="mc-t"><img src="/icons/block__command_block_front.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />已向所有玩家开放</span></summary>
 
 本服已向所有玩家开放以下 Carpet 系指令，直接在聊天栏输入即可。
 

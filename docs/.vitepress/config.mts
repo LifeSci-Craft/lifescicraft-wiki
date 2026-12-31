@@ -6,7 +6,7 @@ export default defineConfig({
   description: 'LifeSci-Craft 服务器 Wiki — 玩法说明、服务器规则与常见问题',
   // ⚠ 部署路径，两种情况二选一，配错会导致 CSS 与图片全部 404：
   //   · 已绑自定义域名（wiki.pau1am.xyz）→ '/'   ← 当前设置
-  //   · 走默认 GitHub Pages 地址（pau1am.github.io/lifescicraft-wiki/）→ 改成 '/lifescicraft-wiki/'
+  //   · 走默认 GitHub Pages 地址（lifesci-craft.github.io/lifescicraft-wiki/）→ 改成 '/lifescicraft-wiki/'
   base: '/',
   cleanUrls: true,
   lastUpdated: true,
@@ -23,10 +23,10 @@ export default defineConfig({
     siteTitle: 'LifeSci-Craft Wiki',
 
     nav: [
-      { text: '新玩家指南', link: '/guide/newbie', activeMatch: '/guide/' },
+      { text: '新玩家指南', link: '/guide/newbie' },
       { text: '服务器规则', link: '/guide/rules' },
-      { text: '特殊功能', link: '/features/' },
-      { text: '常用指令', link: '/commands' },
+      { text: '特殊功能', link: '/features/', activeMatch: '^/features/' },
+      { text: '常用指令', link: '/commands', activeMatch: '^/commands' },
       { text: '常见问题', link: '/guide/faq' },
     ],
 

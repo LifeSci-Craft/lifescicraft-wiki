@@ -2,10 +2,10 @@
 title: 特殊功能
 ---
 
-<img src="/covers/3_feature__TechnicallyUpdated.jpg" alt="特殊功能" class="hero-cover" />
+<img src="/covers/3_feature__TechnicallyUpdated.jpg" alt="特殊功能" class="hero-cover" width="1140" height="565" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/item__golden_apple.png" class="mc-icon" alt="" />
+<img src="/icons/item__golden_apple.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 LifeSci-Craft 在服务端装了不少扩展，让玩法比原版丰富不少。
@@ -16,7 +16,7 @@ LifeSci-Craft 在服务端装了不少扩展，让玩法比原版丰富不少。
 </div>
 
 <div class="mc-head">
-<img src="/icons/item__iron_pickaxe.png" class="mc-icon" alt="" />
+<img src="/icons/item__iron_pickaxe.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 
 ## Mod 与服务端插件
 
@@ -29,7 +29,7 @@ LifeSci-Craft 在服务端装了不少扩展，让玩法比原版丰富不少。
 👉 **[查看 Mod 功能 →](/features/mods)**
 
 <div class="mc-head">
-<img src="/icons/item__bundle.png" class="mc-icon" alt="" />
+<img src="/icons/item__bundle.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 
 ## 数据包功能
 
@@ -42,7 +42,7 @@ LifeSci-Craft 在服务端装了不少扩展，让玩法比原版丰富不少。
 👉 **[查看数据包功能 →](/features/datapacks)**
 
 <div class="mc-head">
-<img src="/icons/block__command_block_side.png" class="mc-icon" alt="" />
+<img src="/icons/block__command_block_side.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 
 ## MCDR 插件
 

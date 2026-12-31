@@ -2,10 +2,10 @@
 title: 客户端更新动态
 ---
 
-<img src="/covers/7_clnews__TrailsAndTales.jpg" alt="客户端更新动态" class="hero-cover" />
+<img src="/covers/7_clnews__TrailsAndTales.jpg" alt="客户端更新动态" class="hero-cover" width="1920" height="1080" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/item__clock_00.png" class="mc-icon" alt="" />
+<img src="/icons/item__clock_00.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 记录客户端侧的更新：整合包、资源包、模组与启动配置的变化。**每个版本一个折叠块，最新的排在最上面。**
@@ -16,7 +16,7 @@ title: 客户端更新动态
 </div>
 
 <div class="mc-head">
-<img src="/icons/block__torch.png" class="mc-icon" alt="" />
+<img src="/icons/block__torch.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 
 ## 更新记录
 
