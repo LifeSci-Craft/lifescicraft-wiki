@@ -2,10 +2,10 @@
 title: 服务器更新动态
 ---
 
-<img src="/covers/6_svnews__1.20Banner.jpg" alt="服务器更新动态" class="hero-cover" />
+<img src="/covers/6_svnews__1.20Banner.jpg" alt="服务器更新动态" class="hero-cover" width="2000" height="855" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/item__oak_sign.png" class="mc-icon" alt="" />
+<img src="/icons/item__oak_sign.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 记录 LifeSci-Craft 服务器端的更新与活动。**每个版本一个折叠块，最新的排在最上面。**
@@ -14,7 +14,7 @@ title: 服务器更新动态
 </div>
 
 <div class="mc-head">
-<img src="/icons/item__firework_rocket.png" class="mc-icon" alt="" />
+<img src="/icons/item__firework_rocket.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 
 ## 更新记录
 

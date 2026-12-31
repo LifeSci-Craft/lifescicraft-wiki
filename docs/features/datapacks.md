@@ -2,10 +2,10 @@
 title: 数据包功能
 ---
 
-<img src="/covers/misc.jpg" alt="数据包功能" class="hero-cover" />
+<img src="/covers/misc.jpg" alt="数据包功能" class="hero-cover" width="1140" height="565" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/item__bundle.png" class="mc-icon" alt="" />
+<img src="/icons/item__bundle.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 本页介绍 LifeSci-Craft 装载的**数据包**——它们完全运行在服务端，**你不需要安装任何东西**，进服即可使用。
@@ -20,7 +20,7 @@ title: 数据包功能
 ## 一、自定义头颅合成（生存服专属）
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/head__wither_skeleton_face.png" class="mc-icon" alt="" />服务器自研数据包</span></summary>
+<summary><span class="mc-t"><img src="/icons/head__wither_skeleton_face.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />服务器自研数据包</span></summary>
 
 ### 这是什么
 
@@ -43,14 +43,14 @@ title: 数据包功能
 ## 二、武器架 Racks（生存服专属）
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__iron_sword.png" class="mc-icon" alt="" />给工具和武器一个展示位</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__iron_sword.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />给工具和武器一个展示位</span></summary>
 
 ### 这是什么
 
 给你的工具和武器一个展示位——不用再全部塞箱子里。地上最多放 2 件，墙上放 1 件，还能调整摆放角度。
 
 <figure class="feature-shot">
-<img src="/features/racks.png" alt="摆上工具与武器的武器架" />
+<img src="/features/racks.png" alt="摆上工具与武器的武器架" width="1400" height="736" loading="lazy" decoding="async" />
 <figcaption>摆上工具与武器的武器架</figcaption>
 </figure>
 
@@ -78,14 +78,14 @@ title: 数据包功能
 ## 三、悬挂告示牌 Better Hanging Signs（生存服专属）
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__oak_hanging_sign.png" class="mc-icon" alt="" />告示牌上挂物品</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__oak_hanging_sign.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />告示牌上挂物品</span></summary>
 
 ### 这是什么
 
 让悬挂告示牌不再只能写字——还能在牌子上挂物品，用来做店招、路牌、纪念墙都很合适。
 
 <figure class="feature-shot">
-<img src="/features/hangsigns.jpg" alt="在悬挂告示牌上挂物品展示框的效果" />
+<img src="/features/hangsigns.jpg" alt="在悬挂告示牌上挂物品展示框的效果" width="1400" height="501" loading="lazy" decoding="async" />
 <figcaption>在悬挂告示牌上挂物品展示框的效果</figcaption>
 </figure>
 
@@ -104,7 +104,7 @@ title: 数据包功能
 ## 四、更好的盔甲架编辑 Better Armour Stands（生存服专属）
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__armor_stand.png" class="mc-icon" alt="" />摆姿势、调大小、做雕像</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__armor_stand.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />摆姿势、调大小、做雕像</span></summary>
 
 ### 这是什么
 
@@ -140,7 +140,7 @@ Gamemode 4 的经典模块：让盔甲架能摆出各种姿势、开关手臂、
 ## 五、更好的展示框 Better Item Frames
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/block__glass.png" class="mc-icon" alt="" />让展示框隐形、锁定角度</span></summary>
+<summary><span class="mc-t"><img src="/icons/block__glass.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />让展示框隐形、锁定角度</span></summary>
 
 ### 这是什么
 

@@ -14,10 +14,9 @@ LifeSci-Craft 服务器的 Wiki —— 新玩家指南、服务器规则、特�
 | 位置 | 说明 |
 | --- | --- |
 | `docs/` | 站点源码：Markdown 正文、配置与样式 |
-| 根目录 `icons/` `covers/` `features/` | 图片素材。**请勿移动或改名** —— Notion 版 Wiki 仍在通过外链引用它们 |
+| `docs/public/{icons,covers,features}/` | 站点图片素材（唯一源，直接随站点发布） |
 
-图片以根目录为唯一源，构建前由 `scripts/sync-assets.mjs` 复制到 `docs/public/`，
-因此同一张图只需维护一份，Notion 与站点会同时生效。
+图片素材直接放在 `docs/public/` 下，与 Markdown 正文统一维护。
 
 ## 本地预览
 
@@ -29,7 +28,7 @@ npm run docs:dev   # 本地预览，http://localhost:5173
 ## 维护须知
 
 - 改 `docs/` 下的 Markdown 后推送到 `main`，会自动重新部署
-- 换图片请放进**根目录**（不是 `docs/public/`），构建时会自动同步
+- 换图片请直接放到 `docs/public/` 下对应的子目录（`icons/`、`covers/`、`features/`）
 - `config.mts` 的 `base` 需与访问方式一致（绑自定义域名时为 `'/'`），
   配错会导致 CSS 与图片全部 404
 - 站点公开可访问但不希望被搜索引擎收录，已设 `robots.txt` + `noindex`

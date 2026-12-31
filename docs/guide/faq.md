@@ -2,10 +2,10 @@
 title: 常见问题 FAQ
 ---
 
-<img src="/covers/5_faq__MCKeyArt.jpg" alt="常见问题 FAQ" class="hero-cover" />
+<img src="/covers/5_faq__MCKeyArt.jpg" alt="常见问题 FAQ" class="hero-cover" width="2000" height="1125" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/item__paper.png" class="mc-icon" alt="" />
+<img src="/icons/item__paper.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 遇到问题先看这里！点击每个问题即可展开答案；没有找到答案的话，再联系管理组。

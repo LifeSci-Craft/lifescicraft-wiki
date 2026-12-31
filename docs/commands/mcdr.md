@@ -2,10 +2,10 @@
 title: MCDR 相关命令
 ---
 
-<img src="/covers/4_command__ExplorationUpdate.jpg" alt="MCDR 相关命令" class="hero-cover" />
+<img src="/covers/4_command__ExplorationUpdate.jpg" alt="MCDR 相关命令" class="hero-cover" width="2000" height="848" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/block__command_block_side.png" class="mc-icon" alt="" />
+<img src="/icons/block__command_block_side.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 本页收录由 **MCDR 插件**提供的指令。它们以 **`!!` 两个感叹号**开头（**不是 `/`**），直接在游戏内聊天栏输入。
@@ -18,7 +18,7 @@ title: MCDR 相关命令
 ## 计算器 AdvancedCalculator
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/block__redstone_torch.png" class="mc-icon" alt="" />算式、堆叠换算、颜色转换</span></summary>
+<summary><span class="mc-t"><img src="/icons/block__redstone_torch.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />算式、堆叠换算、颜色转换</span></summary>
 
 **全部指令**（都在聊天栏输入，以 `!!calc` 开头）
 
@@ -42,7 +42,7 @@ title: MCDR 相关命令
 ## 服务器信息 Info
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__spyglass.png" class="mc-icon" alt="" />查看服务器运行状况</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__spyglass.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />查看服务器运行状况</span></summary>
 
 `!!info` 查看当前服务器的运行信息：
 
@@ -60,7 +60,7 @@ title: MCDR 相关命令
 ## 开服天数 DayCount NBT
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__clock_00.png" class="mc-icon" alt="" />这是开服第几天了</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__clock_00.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />这是开服第几天了</span></summary>
 
 - `!!day` 或 `!!days` → 输出类似「这是服务器开服的第 N 天」
 
@@ -75,7 +75,7 @@ title: MCDR 相关命令
 ## 镜像服务器使用
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/block__glass.png" class="mc-icon" alt="" />默认关闭，需手动开启</span></summary>
+<summary><span class="mc-t"><img src="/icons/block__glass.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />默认关闭，需手动开启</span></summary>
 
 镜像服是生存服主世界的**独立副本**：可以在这里自由采集资源、测试建筑与红石方案，而不影响生存服的「生态平衡」。
 

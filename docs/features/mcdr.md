@@ -2,10 +2,10 @@
 title: MCDR 插件
 ---
 
-<img src="/covers/overview.jpg" alt="MCDR 插件" class="hero-cover" />
+<img src="/covers/overview.jpg" alt="MCDR 插件" class="hero-cover" width="1170" height="500" decoding="async" />
 
 <div class="mc-note">
-<img src="/icons/block__command_block_side.png" class="mc-icon" alt="" />
+<img src="/icons/block__command_block_side.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
 LifeSci-Craft 的服务器由 **MCDR（MCDReforged）** 管理——它外挂在服务端之外，通过各类插件扩展功能，镜像服的启停等事务也由它负责。
@@ -18,7 +18,7 @@ LifeSci-Craft 的服务器由 **MCDR（MCDReforged）** 管理——它外挂在
 ## 一、计算器 AdvancedCalculator
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/block__redstone_torch.png" class="mc-icon" alt="" />聊天栏里的多功能计算器</span></summary>
+<summary><span class="mc-t"><img src="/icons/block__redstone_torch.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />聊天栏里的多功能计算器</span></summary>
 
 ### 这是什么
 
@@ -46,7 +46,7 @@ LifeSci-Craft 的服务器由 **MCDR（MCDReforged）** 管理——它外挂在
 ## 二、服务器信息 Info
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__spyglass.png" class="mc-icon" alt="" />一眼看清服务器状况</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__spyglass.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />一眼看清服务器状况</span></summary>
 
 ### 这是什么
 
@@ -71,7 +71,7 @@ LifeSci-Craft 的服务器由 **MCDR（MCDReforged）** 管理——它外挂在
 ## 三、开服天数 DayCount NBT
 
 <details class="mc-section">
-<summary><span class="mc-t"><img src="/icons/item__clock_00.png" class="mc-icon" alt="" />这是开服第几天了</span></summary>
+<summary><span class="mc-t"><img src="/icons/item__clock_00.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />这是开服第几天了</span></summary>
 
 ### 这是什么
 

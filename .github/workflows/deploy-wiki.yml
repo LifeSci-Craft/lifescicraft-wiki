@@ -3,6 +3,8 @@ name: Deploy Wiki
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,8 +13,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -22,7 +24,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           # 完整历史：config.mts 启用了 lastUpdated，需要 git log 才能取到每页的更新时间。
-          # 默认的浅克隆（fetch-depth: 1）会导致构建失败。
           fetch-depth: 0
 
       - name: Setup Node
@@ -38,18 +39,19 @@ jobs:
         run: npm run docs:build
 
       - name: Setup Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
         with:
-          # 仓库尚未开启 Pages 时自动开启，免去手动到 Settings 里配置。
-          # 若想在 Settings → Pages 手动指定，可改为 false。
           enablement: true
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
