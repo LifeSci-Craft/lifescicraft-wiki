@@ -523,102 +523,77 @@ details > *:not(summary):last-child {
 /* ── 左右侧导航：拨轮式悬停 ─────────────────────────── */
 
 /*
- * 「拨轮」效果：鼠标停在某一项上时，该项放大最多，上下相邻项按距离递减地
- * 跟着放大，形成一条平滑的缩放曲线 —— 像拨动轮盘时相邻档位被带动。
- *
- * 纯 CSS 即可做出左右对称的衰减，靠两个方向的兄弟选择器配合：
- *   · 往后的方向 → `:hover + X`、`:hover + X + X`
- *   · 往前的方向 → `:has(+ X:hover)`，即「紧邻我的那一项正被悬停」
- * `:has()` 是这套效果能成立的关键（本站已在多处使用，无新增兼容性风险）。
- *
- * 可调参数（越远的一格衰减越多，再远就不缩放，避免整列一起晃动）：
- *   --mc-wheel-1  被悬停的那一项
- *   --mc-wheel-2  相邻 1 格
- *   --mc-wheel-3  相邻 2 格
- *
- * 两点设计约束：
- *   1. `transform-origin` 统一取**左侧** —— 放大时向右延展，不会越过容器左边界；
- *      transform 不参与布局，因此放大不会把其它条目挤开、也不会引发行高抖动。
- *   2. 行高固定、行内有富余空白，所以 5% 的放大会让相邻行视觉上轻微重叠，
- *      但不会真的碰到文字。
+ * 「拨轮」效果：纯整数像素右移弧线 + 邻项字色渐变。
+ * 不使用 scale() 与小数像素位移，避免 Windows/Chromium 下合成层位图拉伸
+ * 及关闭 ClearType 导致的附近文字模糊。
  */
-
-:root {
-  --mc-wheel-1: 1.03;
-  --mc-wheel-2: 1.015;
-  --mc-wheel-3: 1.006;
-}
 
 /* ── 左侧边栏 ── */
 
 /*
  * 仅作用于 > .item 行本身，使「特殊功能 / 常用指令」等可折叠父项也参与拨轮联动，
- * 同时不会缩放其嵌套的子项 .items。
+ * 同时不会影响其嵌套的子项 .items。
  */
 .VPSidebar .VPSidebarItem.is-link > .item {
-  transform-origin: left center;
-  transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease);
+  transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease-soft);
 }
 
 /* ── 右侧「本页目录」── */
 
-/* 留出右侧空隙，避免放大动画被 aside 的 overflow-x: hidden 裁切 */
+/* 留出右侧空隙，避免右移动画被 aside 的 overflow-x: hidden 裁切 */
 .VPDocAsideOutline .content {
-  padding-right: 16px;
+  padding-right: 12px;
 }
 
 .VPDocAsideOutline .VPDocOutlineItem > li {
-  transform-origin: left center;
-  transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease);
+  transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease-soft);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  /* 左侧边栏：被悬停项及前后 ±2 格 */
+  /* 左侧边栏：纯整数像素右移弧线（+6 / +3 / +1px），零 scale 防文字发糊 */
   .VPSidebar .VPSidebarItem.is-link > .item:hover {
-    transform: translateX(3px) scale(var(--mc-wheel-1));
+    transform: translateX(6px);
   }
 
-  .VPSidebar .VPSidebarItem.is-link:has(> .item:hover) + .VPSidebarItem.is-link > .item {
-    transform: translateX(1.5px) scale(var(--mc-wheel-2));
+  .VPSidebar .VPSidebarItem.is-link:has(> .item:hover) + .VPSidebarItem.is-link > .item,
+  .VPSidebar .VPSidebarItem.is-link:has(+ .VPSidebarItem.is-link > .item:hover) > .item {
+    transform: translateX(3px);
+  }
+
+  .VPSidebar .VPSidebarItem.is-link:has(> .item:hover) + .VPSidebarItem.is-link > .item .text,
+  .VPSidebar .VPSidebarItem.is-link:has(+ .VPSidebarItem.is-link > .item:hover) > .item .text {
+    color: var(--vp-c-text-1);
   }
 
   .VPSidebar
     .VPSidebarItem.is-link:has(> .item:hover)
     + .VPSidebarItem.is-link
     + .VPSidebarItem.is-link
-    > .item {
-    transform: translateX(0.6px) scale(var(--mc-wheel-3));
-  }
-
-  .VPSidebar .VPSidebarItem.is-link:has(+ .VPSidebarItem.is-link > .item:hover) > .item {
-    transform: translateX(1.5px) scale(var(--mc-wheel-2));
-  }
-
+    > .item,
   .VPSidebar
     .VPSidebarItem.is-link:has(+ .VPSidebarItem.is-link + .VPSidebarItem.is-link > .item:hover)
     > .item {
-    transform: translateX(0.6px) scale(var(--mc-wheel-3));
+    transform: translateX(1px);
   }
 
-  /* 右侧目录：被悬停项及前后 ±2 格 */
+  /* 右侧「本页目录」：纯整数像素右移弧线（+4 / +2 / +1px） */
   .VPDocAsideOutline .VPDocOutlineItem > li:hover {
-    transform: translateX(2px) scale(var(--mc-wheel-1));
+    transform: translateX(4px);
   }
 
-  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li {
-    transform: translateX(1px) scale(var(--mc-wheel-2));
-  }
-
-  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li + li {
-    transform: translateX(0.4px) scale(var(--mc-wheel-3));
-  }
-
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li,
   .VPDocAsideOutline .VPDocOutlineItem > li:has(+ li:hover) {
-    transform: translateX(1px) scale(var(--mc-wheel-2));
+    transform: translateX(2px);
   }
 
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li > a,
+  .VPDocAsideOutline .VPDocOutlineItem > li:has(+ li:hover) > a {
+    color: var(--vp-c-text-1);
+  }
+
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li + li,
   .VPDocAsideOutline .VPDocOutlineItem > li:has(+ li + li:hover) {
-    transform: translateX(0.4px) scale(var(--mc-wheel-3));
+    transform: translateX(1px);
   }
 }
 
@@ -740,28 +715,24 @@ details > *:not(summary):last-child {
   margin-bottom: 0;
 }
 
-/* ── 标题条悬停反馈：内容右移并微放大 ─────────────────── */
+/* ── 标题条悬停反馈：内容整数像素右移 ───────────────── */
 
 /*
  * 标题文字在 summary 里是**裸文本节点**，CSS 无法对它应用 transform，
- * 因此页面里的 summary 内容统一包了一层 <span class="mc-t">
- * （含图标；FAQ 问答与版本块是纯文字，同样包裹以便统一效果）。
- *
- * 悬停时整体向右轻移并微放大，配合三角形的旋转，共同提示「这里可点击」。
- * transform-origin 设为左侧：放大向右延展，不会向左顶破标题条内边距。
+ * 因此页面里的 summary 内容统一包了一层 <span class="mc-t">。
+ * 收起态悬停仅做整数 translateX(4px)，避免 scale() 引起中文笔画发糊。
  */
 .vp-doc details > summary > .mc-t {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  transform-origin: left center;
-  transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease);
+  transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease-soft);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .vp-doc details:not([open]) > summary:hover > .mc-t {
-    transform: translateX(3px) scale(1.015);
+    transform: translateX(4px);
   }
 }
 
