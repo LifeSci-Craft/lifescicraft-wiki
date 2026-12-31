@@ -2,21 +2,20 @@
 /*
  * 自定义 Layout，叠加四项交互增强：
  *
- * ① 分页过渡遮罩
- *    VitePress 切换路由时是同步替换内容的，旧页面会立刻消失，
- *    改为在路由变化后铺一层与背景同色的内容区遮罩（z-index 低于导航栏），再淡出。
+ * ① 切页正文轻淡入
+ *    直接给 #VPContent 加快启轻淡入 + 微上浮，避免全屏遮罩引起的「新页闪 1 帧 + 空屏」。
  *
  * ② 搜索 / 锚点跳转到折叠块内时自动展开祖先 <details>
  *
  * ③ 收起折叠块时，临时抑制标题条上「悬停预览」的三角形旋转
  *    仅在指针仍悬停于标题条时生效，并用 WeakMap 跟踪清理，避免键盘/触屏泄漏。
  *
- * ④ 点击「不可展开的框」时给一次弹跳反馈
- *    prefers-reduced-motion 下直接跳过，且用 WeakMap + 超时兜底防止监听泄漏。
+ * ④ 点击「不可展开的框」时给一次轻横向微抖反馈
+ *    prefers-reduced-motion 与划选文字复制场景下跳过，且用 WeakMap + 超时兜底防止监听泄漏。
  */
 import { useRouter } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, watch } from 'vue'
 
 const { Layout } = DefaultTheme
 const { route } = useRouter()
@@ -25,21 +24,45 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/* ── ① 分页过渡遮罩 ─────────────────────────────────── */
+/* ── ① 切页正文轻淡入 ───────────────────────────────── */
 
-const veilActive = ref(false)
-let veilRaf = 0
-let veilTimer = null
+const PAGE_ENTER = 'mc-page-enter'
+let enterTimer = null
+let enterCleanup = null
 
-const cancelVeil = () => {
-  if (veilRaf) {
-    cancelAnimationFrame(veilRaf)
-    veilRaf = 0
+const cancelPageEnter = () => {
+  if (enterCleanup) {
+    enterCleanup()
+    enterCleanup = null
   }
-  if (veilTimer !== null) {
-    clearTimeout(veilTimer)
-    veilTimer = null
+  if (enterTimer !== null) {
+    clearTimeout(enterTimer)
+    enterTimer = null
   }
+}
+
+const playPageEnter = () => {
+  if (typeof document === 'undefined' || prefersReducedMotion()) return
+  const content = document.getElementById('VPContent')
+  if (!(content instanceof HTMLElement)) return
+
+  cancelPageEnter()
+  content.classList.remove(PAGE_ENTER)
+  void content.offsetWidth
+  content.classList.add(PAGE_ENTER)
+
+  const finish = () => {
+    content.removeEventListener('animationend', finish)
+    content.classList.remove(PAGE_ENTER)
+    if (enterTimer !== null) {
+      clearTimeout(enterTimer)
+      enterTimer = null
+    }
+    if (enterCleanup === finish) enterCleanup = null
+  }
+  enterCleanup = finish
+  content.addEventListener('animationend', finish, { once: true })
+  enterTimer = setTimeout(finish, 240)
 }
 
 /* ── ② 锚点 / 本地搜索跳转到折叠块内时自动展开 ─────── */
@@ -83,22 +106,8 @@ const openDetailsForHash = () => {
 watch(
   () => route.path,
   () => {
-    cancelVeil()
-    if (!prefersReducedMotion()) {
-      veilActive.value = false
-      veilRaf = requestAnimationFrame(() => {
-        veilRaf = 0
-        veilActive.value = true
-        veilTimer = setTimeout(() => {
-          veilActive.value = false
-          veilTimer = null
-        }, 460)
-      })
-    } else {
-      veilActive.value = false
-    }
-
     nextTick(() => {
+      playPageEnter()
       openDetailsForHash()
     })
   },
@@ -144,7 +153,7 @@ const onToggle = (event) => {
   summary.addEventListener('pointerleave', onLeave, { once: true })
 }
 
-/* ── ④ 点击不可展开的框：弹跳反馈 ───────────────────── */
+/* ── ④ 点击不可展开的框：轻横抖反馈 ─────────────────── */
 
 const NUDGE = 'mc-nudge'
 const NUDGE_SELECTOR = '.vp-doc .mc-head, .vp-doc .mc-note'
@@ -152,6 +161,9 @@ const nudgeCleanups = new WeakMap()
 
 const onDocClick = (event) => {
   if (prefersReducedMotion()) return
+
+  const selection = window.getSelection()?.toString()
+  if (selection && selection.length > 0) return
 
   const target = event.target
   if (!(target instanceof Element)) return
@@ -186,7 +198,7 @@ const onDocClick = (event) => {
 
   nudgeCleanups.set(box, finish)
   box.addEventListener('animationend', finish, { once: true })
-  safetyTimer = setTimeout(finish, 750)
+  safetyTimer = setTimeout(finish, 340)
 }
 
 onMounted(() => {
@@ -197,7 +209,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  cancelVeil()
+  cancelPageEnter()
   if (scrollRaf) {
     cancelAnimationFrame(scrollRaf)
     scrollRaf = 0
@@ -210,5 +222,4 @@ onUnmounted(() => {
 
 <template>
   <Layout />
-  <div class="mc-page-veil" :class="{ 'is-active': veilActive }" aria-hidden="true" />
 </template>

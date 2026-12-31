@@ -117,53 +117,33 @@ img[src*='/icons/'],
   margin-bottom: 0;
 }
 
-/* ── 点击「不可展开」的框：弹跳 3 次，强度由强到弱 ─────── */
+/* ── 点击「不可展开」的框：轻横向微抖 ─────────────────── */
 
 /*
  * 页面上有两类框长得像可折叠区块、实际点不开：
- *   · .mc-head  普通标题条（更新动态页的「更新记录」），外观与可折叠标题几乎一致
+ *   · .mc-head  普通标题条（更新动态页的「更新记录」）
  *   · .mc-note  提示框
- * 只加悬停效果不够——用户会反复点击期待展开。这里给几次「弹一下」的反馈，
- * 明确传达「此处没有隐藏内容」。
- *
- * 反馈是**瞬时**的（不是持续状态），因此无法只靠 :hover / :active 实现，
+ * 改用克制的横向微抖（±3px，不撑出卡片边界），明确传达「此处没有隐藏内容」。
  * 由 Layout.vue 在点击时加 .mc-nudge 类，动画结束即移除。
- *
- * 曲线设计：连续 3 个波峰，振幅依次衰减（1.024 → 1.016 → 1.008），
- * 每次回弹略低于 1，形成逐渐收敛的余振 —— 像敲一下之后自己停下来的感觉。
  */
 @keyframes mc-nudge {
-  0% {
-    transform: scale(1);
-  }
-  /* 第 1 次：最强 */
-  12% {
-    transform: scale(1.024);
-  }
-  26% {
-    transform: scale(0.993);
-  }
-  /* 第 2 次：中等 */
-  40% {
-    transform: scale(1.016);
-  }
-  54% {
-    transform: scale(0.996);
-  }
-  /* 第 3 次：最弱，随后收敛 */
-  68% {
-    transform: scale(1.008);
-  }
-  82% {
-    transform: scale(0.999);
-  }
+  0%,
   100% {
-    transform: scale(1);
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  45% {
+    transform: translateX(3px);
+  }
+  70% {
+    transform: translateX(-1.5px);
   }
 }
 
 .vp-doc .mc-nudge {
-  animation: mc-nudge var(--mc-anim-dur-nudge) ease-in-out both;
+  animation: mc-nudge var(--mc-anim-dur-nudge) var(--mc-anim-ease-soft) both;
 }
 
 /* 折叠块：VitePress 原生支持默认收起（Notion 做不到） */
@@ -199,21 +179,17 @@ details > summary::-webkit-details-marker {
 
 /*
  * --mc-anim-dur       ：内容展开 / 收起
- * --mc-anim-dur-hover ：悬停等即时反馈（比内容动画更短，手感才跟得上）
- * --mc-anim-dur-nudge ：点击「不可展开的框」时的弹跳反馈（内含 3 次余振，故比其它动画长）
- * --mc-anim-ease      ：主缓动 —— 「由慢到快 + 末端回弹」
- *   起点慢：第 1 控制点 (0.65, 0) 让曲线前段几乎贴着 0 走，
- *          因此即使时长不长，旋转过程依然看得清
- *   末端弹：第 2 控制点 y = 1.45 > 1，冲过目标后再回落
- * --mc-anim-ease-soft ：柔和版（无过冲），用于高度过渡——
- *   高度带过冲会在 overflow:hidden 下先把内容拉长再收回，容易出现跳感
+ * --mc-anim-dur-hover ：悬停等即时反馈（快启收尾，跟手感更好）
+ * --mc-anim-dur-nudge ：点击「不可展开的框」时的轻横抖反馈
+ * --mc-anim-ease      ：快启微弹（前 50ms 即到位 ~80%，末端轻弹 3.8%）
+ * --mc-anim-ease-soft ：快启无过冲（用于高度过渡与正文淡入）
  */
 :root {
-  --mc-anim-dur: 0.4s;
-  --mc-anim-dur-hover: 0.28s;
-  --mc-anim-dur-nudge: 0.7s;
-  --mc-anim-ease: cubic-bezier(0.65, 0, 0.25, 1.45);
-  --mc-anim-ease-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  --mc-anim-dur: 0.28s;
+  --mc-anim-dur-hover: 0.2s;
+  --mc-anim-dur-nudge: 0.28s;
+  --mc-anim-ease: cubic-bezier(0.22, 1, 0.36, 1.12);
+  --mc-anim-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 details > summary::before {
@@ -236,29 +212,15 @@ details[open] > summary::before {
   transform: rotate(90deg);
 }
 
-/*
- * 收起态悬停：一边旋转到指向下，一边向下"落" 5px —— 让移动过程可见。
- * 注意：展开态不加位移，确保静止时三角形始终与文字垂直居中；
- *     旋转 90° 后本地 +X 轴指向屏幕下方，故 translateX 呈现为向下位移。
- */
-details:not([open]) > summary:hover::before {
-  transform: rotate(90deg) translateX(5px);
-  border-left-color: var(--vp-c-brand-1);
-}
+@media (hover: hover) and (pointer: fine) {
+  details:not([open]) > summary:hover::before {
+    transform: rotate(90deg) translateX(2px);
+    border-left-color: var(--vp-c-brand-1);
+  }
 
-/*
- * 刚收起时抑制上面的「悬停预览」旋转，让三角形立即转回指向右。
- *
- * 起因：点击收起后鼠标通常仍停在标题条上，于是上面的 :hover 规则继续生效，
- * 出现「内容已经收起、箭头却依然指向下」的矛盾——看起来就像三角形没转回去。
- * 纯 CSS 无法区分「鼠标移入」与「刚点击收起」（两者都只是 :hover），
- * 故由 Layout.vue 在 toggle 收起时加上此类，鼠标离开标题条后移除。
- *
- * 限定在 :not([open]) 内，避免展开时被误伤；
- * 特异性也高于上面的悬停规则，因此无需依赖声明顺序。
- */
-details:not([open]) > summary.mc-no-hover-turn:hover::before {
-  transform: none;
+  details:not([open]) > summary.mc-no-hover-turn:hover::before {
+    transform: none;
+  }
 }
 
 /* ── 内容展开 / 收起动画 ─────────────────────────────── */
@@ -281,7 +243,11 @@ details:not([open]) > summary.mc-no-hover-turn:hover::before {
  *   · 收起方向取基础规则上的值       → 柔和收拢，不回弹
  */
 
-@supports selector(::details-content) {
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  .vp-doc details {
+    interpolate-size: allow-keywords;
+  }
+
   .vp-doc details::details-content {
     height: 0;
     overflow: hidden;
@@ -296,54 +262,38 @@ details:not([open]) > summary.mc-no-hover-turn:hover::before {
     height: auto;
   }
 
-  /* 让 height: auto 也能参与过渡（此前 CSS 做不到） */
-  @supports (interpolate-size: allow-keywords) {
-    .vp-doc details {
-      interpolate-size: allow-keywords;
-    }
-  }
-
-  /* 内层内容：默认（收起方向） */
+  /* 内层内容：移除缩放过冲，避免宽图/表格被裁切及过多合成层抖动 */
   .vp-doc details > *:not(summary) {
     opacity: 1;
     transform: none;
     transition:
-      opacity var(--mc-anim-dur) ease,
+      opacity var(--mc-anim-dur) var(--mc-anim-ease-soft),
       transform var(--mc-anim-dur) var(--mc-anim-ease-soft);
   }
 
-  /* 收起后的目标态 */
   .vp-doc details:not([open]) > *:not(summary) {
     opacity: 0;
-    transform: translateY(-14px) scale(0.96);
-  }
-
-  /* 展开方向：缓动含过冲，scale 会先冲到约 1.04 再收回 —— 这就是"弹"的来源 */
-  .vp-doc details[open] > *:not(summary) {
-    transition:
-      opacity var(--mc-anim-dur) ease,
-      transform var(--mc-anim-dur) var(--mc-anim-ease);
+    transform: translateY(-6px);
   }
 }
 
 /*
- * 不支持 ::details-content 的浏览器：退化为「仅展开有动画」。
- * 这是元素原生能力所限——内容一关闭就被浏览器隐藏，没有可用的过渡窗口。
+ * 不支持 ::details-content 或 interpolate-size 的浏览器：退化为「仅展开有动画」。
  */
-@supports not selector(::details-content) {
+@supports not (selector(::details-content) and (interpolate-size: allow-keywords)) {
   @keyframes mc-reveal {
     from {
       opacity: 0;
-      transform: translateY(-14px) scale(0.96);
+      transform: translateY(-6px);
     }
     to {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
   }
 
   .vp-doc details[open] > *:not(summary) {
-    animation: mc-reveal var(--mc-anim-dur) var(--mc-anim-ease) both;
+    animation: mc-reveal var(--mc-anim-dur) var(--mc-anim-ease-soft) both;
   }
 }
 
@@ -370,35 +320,21 @@ html.mc-smooth {
   scroll-behavior: smooth;
 }
 
-/* ── 分页过渡：切换页面时整体淡出 → 淡入 ──────────────── */
+/* ── 分页过渡：正文轻淡入 + 微上浮（无遮罩双闪） ────── */
 
-/*
- * 由 theme/Layout.vue 在路由变化时加上 .is-active。
- * 遮罩用页面背景色铺满视口，随后淡出、露出新页面，
- * 观感上就是一次整体的「淡出 → 淡入」。
- *
- * ⚠ 时长需与 Layout.vue 中 setTimeout 的 460ms 保持同步。
- */
-.mc-page-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 19;
-  pointer-events: none;
-  opacity: 0;
-  background: var(--vp-c-bg);
-}
-
-.mc-page-veil.is-active {
-  animation: mc-page-veil 0.45s var(--mc-anim-ease-soft) both;
-}
-
-@keyframes mc-page-veil {
+@keyframes mc-page-enter {
   from {
-    opacity: 1;
+    opacity: 0.18;
+    transform: translateY(5px);
   }
   to {
-    opacity: 0;
+    opacity: 1;
+    transform: translateY(0);
   }
+}
+
+.VPContent.mc-page-enter {
+  animation: mc-page-enter 0.2s var(--mc-anim-ease-soft) both;
 }
 
 /* 悬停时标题文字也变为强调色（提高优先级，避免被 VitePress 默认样式压过） */
@@ -608,66 +544,25 @@ details > *:not(summary):last-child {
  */
 
 :root {
-  --mc-wheel-1: 1.05;
-  --mc-wheel-2: 1.026;
-  --mc-wheel-3: 1.011;
+  --mc-wheel-1: 1.03;
+  --mc-wheel-2: 1.015;
+  --mc-wheel-3: 1.006;
 }
 
 /* ── 左侧边栏 ── */
 
 /*
- * ⚠ 只作用于**真正的链接项**（`.is-link` 且**不是**可折叠的父项）。
- *
- * 原因：侧边栏升级为两级结构后，「特殊功能 / 常用指令」这类**可折叠父项**
- * 也是 level-1。若缩放它们，`transform` 会**连带缩放其整个子树**，
- * 既难看又会把子项一起撑出容器。因此用 `:not(.collapsible)` 排除父项，
- * 效果只落在叶子链接上（栏目内的一级链接、以及父项下的二级链接）。
+ * 仅作用于 > .item 行本身，使「特殊功能 / 常用指令」等可折叠父项也参与拨轮联动，
+ * 同时不会缩放其嵌套的子项 .items。
  */
-.VPSidebar .VPSidebarItem.is-link:not(.collapsible) {
+.VPSidebar .VPSidebarItem.is-link > .item {
   transform-origin: left center;
   transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease);
 }
 
-/* 被悬停：放大最多，并轻微右移，像被拨出来 */
-.VPSidebar .VPSidebarItem.is-link:not(.collapsible):hover {
-  transform: translateX(3px) scale(var(--mc-wheel-1));
-}
-
-/* 其后第 1、2 格 */
-.VPSidebar .VPSidebarItem.is-link:not(.collapsible):hover + .VPSidebarItem.is-link:not(.collapsible) {
-  transform: translateX(1.5px) scale(var(--mc-wheel-2));
-}
-
-.VPSidebar
-  .VPSidebarItem.is-link:not(.collapsible):hover
-  + .VPSidebarItem.is-link:not(.collapsible)
-  + .VPSidebarItem.is-link:not(.collapsible) {
-  transform: translateX(0.6px) scale(var(--mc-wheel-3));
-}
-
-/* 其前第 1、2 格（用 :has 反向匹配） */
-.VPSidebar .VPSidebarItem.is-link:not(.collapsible):has(+ .VPSidebarItem.is-link:not(.collapsible):hover) {
-  transform: translateX(1.5px) scale(var(--mc-wheel-2));
-}
-
-.VPSidebar
-  .VPSidebarItem.is-link:not(.collapsible):has(
-    + .VPSidebarItem.is-link:not(.collapsible) + .VPSidebarItem.is-link:not(.collapsible):hover
-  ) {
-  transform: translateX(0.6px) scale(var(--mc-wheel-3));
-}
-
 /* ── 右侧「本页目录」── */
 
-/*
- * ⚠ 必须先腾出右侧空隙，否则放大动画会被裁掉。
- * `.VPDocAsideOutline .content` 默认没有 padding-right，条目右边缘紧贴 224px 的
- * aside 容器，而该容器是 `overflow-x: hidden`（且不能改成 visible ——
- * 按 CSS 规范，某轴为 hidden/auto 时另一轴的 visible 会被计算成 auto，
- * 会引入横向滚动条）。因此这里留 16px 给「放大 + 右移」用。
- * 代价：目录文字可用宽度由约 207px 收窄到约 191px，长条目的截断点略微前移。
- * 左侧边栏无需此举 —— 它的 padding 是 32px，放大后有充足余量。
- */
+/* 留出右侧空隙，避免放大动画被 aside 的 overflow-x: hidden 裁切 */
 .VPDocAsideOutline .content {
   padding-right: 16px;
 }
@@ -677,27 +572,54 @@ details > *:not(summary):last-child {
   transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease);
 }
 
-/* 被悬停 */
-.VPDocAsideOutline .VPDocOutlineItem > li:hover {
-  transform: translateX(2px) scale(var(--mc-wheel-1));
-}
+@media (hover: hover) and (pointer: fine) {
+  /* 左侧边栏：被悬停项及前后 ±2 格 */
+  .VPSidebar .VPSidebarItem.is-link > .item:hover {
+    transform: translateX(3px) scale(var(--mc-wheel-1));
+  }
 
-/* 其后第 1、2 格 */
-.VPDocAsideOutline .VPDocOutlineItem > li:hover + li {
-  transform: translateX(1px) scale(var(--mc-wheel-2));
-}
+  .VPSidebar .VPSidebarItem.is-link:has(> .item:hover) + .VPSidebarItem.is-link > .item {
+    transform: translateX(1.5px) scale(var(--mc-wheel-2));
+  }
 
-.VPDocAsideOutline .VPDocOutlineItem > li:hover + li + li {
-  transform: translateX(0.4px) scale(var(--mc-wheel-3));
-}
+  .VPSidebar
+    .VPSidebarItem.is-link:has(> .item:hover)
+    + .VPSidebarItem.is-link
+    + .VPSidebarItem.is-link
+    > .item {
+    transform: translateX(0.6px) scale(var(--mc-wheel-3));
+  }
 
-/* 其前第 1、2 格 */
-.VPDocAsideOutline .VPDocOutlineItem > li:has(+ li:hover) {
-  transform: translateX(1px) scale(var(--mc-wheel-2));
-}
+  .VPSidebar .VPSidebarItem.is-link:has(+ .VPSidebarItem.is-link > .item:hover) > .item {
+    transform: translateX(1.5px) scale(var(--mc-wheel-2));
+  }
 
-.VPDocAsideOutline .VPDocOutlineItem > li:has(+ li + li:hover) {
-  transform: translateX(0.4px) scale(var(--mc-wheel-3));
+  .VPSidebar
+    .VPSidebarItem.is-link:has(+ .VPSidebarItem.is-link + .VPSidebarItem.is-link > .item:hover)
+    > .item {
+    transform: translateX(0.6px) scale(var(--mc-wheel-3));
+  }
+
+  /* 右侧目录：被悬停项及前后 ±2 格 */
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover {
+    transform: translateX(2px) scale(var(--mc-wheel-1));
+  }
+
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li {
+    transform: translateX(1px) scale(var(--mc-wheel-2));
+  }
+
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li + li {
+    transform: translateX(0.4px) scale(var(--mc-wheel-3));
+  }
+
+  .VPDocAsideOutline .VPDocOutlineItem > li:has(+ li:hover) {
+    transform: translateX(1px) scale(var(--mc-wheel-2));
+  }
+
+  .VPDocAsideOutline .VPDocOutlineItem > li:has(+ li + li:hover) {
+    transform: translateX(0.4px) scale(var(--mc-wheel-3));
+  }
 }
 
 /* ── 顶部导航栏图标（MC 贴图）────────────────────────── */
@@ -758,6 +680,9 @@ details > *:not(summary):last-child {
   padding: 0 16px;
   background: var(--vp-c-bg-soft);
   border-radius: 8px;
+  transition:
+    background-color 0.2s,
+    padding-bottom var(--mc-anim-dur) var(--mc-anim-ease-soft);
 }
 
 /* 仅在展开时补底部间距，给内容留呼吸空间 */
@@ -782,6 +707,10 @@ details > *:not(summary):last-child {
   line-height: 1.4;
   border-bottom: 1px solid transparent;
   border-radius: 8px 8px 0 0;
+  transition:
+    background-color 0.18s ease,
+    border-color var(--mc-anim-dur) ease,
+    color 0.18s ease;
 }
 
 .vp-doc details.mc-section > summary .mc-icon {
@@ -830,8 +759,10 @@ details > *:not(summary):last-child {
   transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease);
 }
 
-.vp-doc details > summary:hover > .mc-t {
-  transform: translateX(4px) scale(1.045);
+@media (hover: hover) and (pointer: fine) {
+  .vp-doc details:not([open]) > summary:hover > .mc-t {
+    transform: translateX(3px) scale(1.015);
+  }
 }
 
 /* ── 版本记录块（更新动态页）────────────────────────── */
@@ -876,6 +807,8 @@ details > *:not(summary):last-child {
 @media (prefers-reduced-motion: reduce) {
   details > summary::before,
   .vp-doc details::details-content,
+  .vp-doc details.mc-section,
+  .vp-doc details.mc-section > summary,
   .vp-doc details > summary > .mc-t,
   .vp-doc details > *:not(summary) {
     transition: none;
@@ -886,11 +819,11 @@ details > *:not(summary):last-child {
   }
 
   /* 位移与缩放会让前庭敏感的用户不适，直接取消（保留悬停高亮与变色） */
-  .vp-doc details > summary:hover > .mc-t {
+  .vp-doc details:not([open]) > summary:hover > .mc-t {
     transform: none;
   }
 
-  /* 点击弹跳同理取消 */
+  /* 点击微抖同理取消 */
   .vp-doc .mc-nudge {
     animation: none;
   }
@@ -901,19 +834,15 @@ details > *:not(summary):last-child {
     transform: none;
   }
 
-  /* 关掉动画后遮罩回落到基础态 opacity:0，即不做分页过渡 */
-  .mc-page-veil.is-active {
+  /* 关掉切页淡入动画 */
+  .VPContent.mc-page-enter {
     animation: none;
   }
 
-  /*
-   * 左右侧导航的拨轮缩放：连同相邻项的联动一起取消。
-   * 这里用 !important —— 联动规则的选择器特异性很高
-   * （如 `.VPSidebar .VPSidebarItem.level-1:hover + .VPSidebarItem.level-1`），
-   * 不这么做就得把它们逐条复制一遍。
-   */
-  .VPSidebar .VPSidebarItem.is-link:not(.collapsible),
+  /* 左右侧导航的拨轮缩放：连同相邻项的联动一起取消 */
+  .VPSidebar .VPSidebarItem.is-link > .item,
   .VPDocAsideOutline .VPDocOutlineItem > li {
+    transition: none;
     transform: none !important;
   }
 }
