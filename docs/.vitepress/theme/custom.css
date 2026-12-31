@@ -385,6 +385,12 @@ details > *:not(summary):last-child {
   font-variant-ligatures: none;
 }
 
+/* 表格首列标签保持单行，避免「游戏版本 / 服务端架构」等短词折行 */
+.vp-doc table th:first-child,
+.vp-doc table td:first-child {
+  white-space: nowrap;
+}
+
 /* ── 统一封面横幅与语义 H1 页头 ──────────────────────── */
 
 .hero-cover {

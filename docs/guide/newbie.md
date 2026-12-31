@@ -14,7 +14,7 @@ title: 新玩家指南
 <img src="/icons/item__cake.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
-**欢迎加入 LifeSci-Craft！**按顺序阅读本页，即可完成入服准备、顺利进入游戏。遇到问题可先查阅[常见问题 FAQ](/guide/faq)。
+<strong>欢迎加入 LifeSci-Craft！</strong>按顺序阅读本页，即可完成入服准备、顺利进入游戏。遇到问题可先查阅[常见问题 FAQ](/guide/faq)。
 
 </div>
 </div>
