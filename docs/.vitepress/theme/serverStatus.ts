@@ -1,19 +1,16 @@
 /**
  * 首页顶部状态灯（online 绿灯 / offline 红灯 / checking 琥珀灯 / unconfigured 灰灯）配置。
  *
- * 采用「无敏感状态接口」方案，不向前端源码写入邀请制服务器的直连地址或 IP。
- * 只需在 endpoint 填入一个返回以下 JSON 的公开 HTTPS 地址即可：
- *
- *   { "online": true, "players": 3 }
- *
- * （players 字段可选；可由 MCDR 插件或 mcrank.pau1am.xyz 后端定时生成并提供 CORS 头）
+ * 通过 mcsrvstat.us v3 API（自带 CORS，约 5 分钟缓存）检测 mc.pau1am.xyz（Velocity 群组端）
+ * 的真实在线状态与当前在线人数，无需在服务端额外配置健康接口。
  *
  * 本地预览可通过 URL 参数模拟各状态灯效：
  *   ?status=online  /  ?status=offline  /  ?status=checking
  */
 export const SERVER_STATUS_CONFIG = {
-  endpoint: '',
-  refreshMs: 60_000,
+  endpoint: 'https://api.mcsrvstat.us/3/mc.pau1am.xyz',
+  refreshMs: 300_000,
+  timeoutMs: 5_000,
 }
 
 export type ServerStatusState = 'online' | 'offline' | 'checking' | 'unconfigured'
@@ -52,35 +49,44 @@ export async function fetchServerStatus(): Promise<ServerStatusResult> {
     }
   }
 
-  const { endpoint } = SERVER_STATUS_CONFIG
+  const { endpoint, timeoutMs } = SERVER_STATUS_CONFIG
   if (!endpoint) {
     return {
       state: 'unconfigured',
       label: '待配置',
-      tooltip:
-        '尚未接入实时状态接口：在 serverStatus.ts 填入只返回在线状态的 endpoint 后自动启用（不暴露服务器直连地址）。本地可用 ?status=online / ?status=offline 预览。',
+      tooltip: '尚未配置服务器状态检测接口。',
     }
   }
 
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs)
+
   try {
-    const res = await fetch(endpoint, { cache: 'no-store' })
+    const res = await fetch(endpoint, {
+      cache: 'no-store',
+      signal: controller.signal,
+    })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const data = (await res.json()) as { online?: boolean; players?: number }
+    const data = (await res.json()) as {
+      online?: boolean
+      players?: { online?: number }
+    }
     if (data.online) {
+      const count = data.players?.online
       return {
         state: 'online',
-        players: typeof data.players === 'number' ? data.players : undefined,
+        players: typeof count === 'number' ? count : undefined,
         label: '在线',
         tooltip:
-          typeof data.players === 'number'
-            ? `服务器运行中（当前 ${data.players} 人在线）`
-            : '服务器运行中',
+          typeof count === 'number'
+            ? `服务器运行中（当前 ${count} 人在线 · 约 5 分钟缓存）`
+            : '服务器运行中（约 5 分钟缓存）',
       }
     }
     return {
       state: 'offline',
       label: '离线',
-      tooltip: '服务器当前未开启或正在维护',
+      tooltip: '服务器当前未开启或正在维护（约 5 分钟缓存）',
     }
   } catch {
     return {
@@ -88,5 +94,7 @@ export async function fetchServerStatus(): Promise<ServerStatusResult> {
       label: '无法连接',
       tooltip: '状态接口请求失败，请稍后重试',
     }
+  } finally {
+    window.clearTimeout(timer)
   }
 }
