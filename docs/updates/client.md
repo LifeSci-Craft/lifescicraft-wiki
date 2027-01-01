@@ -29,6 +29,19 @@ title: 客户端更新动态
 </div>
 
 <details class="version" open>
+<summary><span class="mc-t">1.1 —— 2027 年 1 月 1 日</span></summary>
+
+- 配合服务端同步适配 **Minecraft 26.4.1**
+- 新增聊天栏输入 **`[i]` 展示物品**功能
+- 修复背包整理模组失效的问题
+- 修复手部动画只能单手持地图、显示画面过小的问题
+- 调整语音模式，默认情况下进入游戏**不开启**
+- 去除原版会出现的指令警告弹窗
+- 常规客户端模组更新至适配版本（并替换个别暂未适配新版本的模组）
+
+</details>
+
+<details class="version">
 <summary><span class="mc-t">1.0 —— 2026 年 9 月 20 日</span></summary>
 
 - 配合服务器的功能，加入了对应的模组
