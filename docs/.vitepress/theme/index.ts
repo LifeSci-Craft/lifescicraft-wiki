@@ -2,6 +2,7 @@ import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import Layout from './Layout.vue'
 import McExpandAll from './McExpandAll.vue'
+import { triggerPistonTransition } from './pistonTransition'
 import './custom.css'
 import './enhance.css'
 
@@ -43,6 +44,7 @@ export default {
 
     const prevBefore = router.onBeforeRouteChange
     router.onBeforeRouteChange = async (href) => {
+      triggerPistonTransition(href)
       cancelPendingRestore()
       root.classList.remove('mc-smooth')
       // 兜底：若导航被中断或出错，1.5 秒后强制恢复

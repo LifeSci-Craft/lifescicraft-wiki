@@ -1107,7 +1107,191 @@ body::before {
   z-index: 9999;
 }
 
-/* ── 15. 移动端与降级收尾（必须置于文件最末尾） ────────────────────────── */
+/* ── 15. 侧边栏拨轮升级：「文件从文件夹抽出」放大聚焦 + 邻项淡化 ───────── */
+@media (hover: hover) and (pointer: fine) {
+  .VPSidebar .VPSidebarItem.is-link > .item {
+    position: relative;
+    border-radius: 7px;
+    padding: 0 8px;
+    margin: 0 -8px;
+    transform-origin: left center;
+    transition:
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      background-color 0.18s ease,
+      box-shadow 0.2s ease;
+  }
+
+  /* 只要指针停在侧边栏任一链接项上，其余条目轻微淡化，突出当前抽出项 */
+  .VPSidebar .nav:has(.VPSidebarItem.is-link > .item:hover)
+    .VPSidebarItem.is-link
+    > .item:not(:hover) {
+    opacity: 0.42;
+  }
+
+  /* 紧邻 ±1 项保留较高辨识度与轻微跟随右移 */
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(> .item:hover)
+    + .VPSidebarItem.is-link
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(
+      + .VPSidebarItem.is-link > .item:hover
+    )
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(> .item:hover)
+    > .items
+    > .VPSidebarItem.is-link:first-child
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(
+      > .items > .VPSidebarItem.is-link:first-child > .item:hover
+    )
+    > .item:not(:hover) {
+    opacity: 0.72;
+    transform: translateX(4px);
+  }
+
+  /* ±2 项轻微过渡 */
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(> .item:hover)
+    + .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed)
+    + .VPSidebarItem.is-link
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(
+      + .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed)
+        + .VPSidebarItem.is-link
+        > .item:hover
+    )
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(> .item:hover)
+    > .items
+    > .VPSidebarItem.is-link:nth-child(2)
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(
+      > .items > .VPSidebarItem.is-link:nth-child(2) > .item:hover
+    )
+    > .item:not(:hover) {
+    opacity: 0.56;
+    transform: translateX(2px);
+  }
+
+  /* 当前悬停项：向右抽出 + 放大 + 文件夹页签底色与微投影 */
+  .VPSidebar .VPSidebarItem.is-link > .item:hover {
+    opacity: 1;
+    z-index: 4;
+    transform: translateX(10px) scale(1.06);
+    background: color-mix(in srgb, var(--mc-page-accent) 12%, var(--vp-c-bg-soft));
+    box-shadow:
+      inset 3px 0 0 var(--mc-page-accent),
+      0 6px 18px -10px rgba(0, 0, 0, 0.42);
+  }
+
+  .VPSidebar .VPSidebarItem.is-link > .item:hover .text {
+    color: var(--vp-c-text-1);
+    font-weight: 600;
+  }
+}
+
+/* ── 16. 一排独立活塞逐格推页转场舞台 ─────────────────────────────────── */
+.mc-piston-stage {
+  position: fixed;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mc-piston-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+}
+
+.mc-piston-strip {
+  position: absolute;
+  inset: 0;
+  background: var(--vp-c-bg);
+  overflow: hidden;
+  border-left: 2px solid rgba(78, 59, 34, 0.65);
+  box-shadow: -8px 0 22px rgba(0, 0, 0, 0.34);
+  will-change: transform;
+}
+
+.mc-piston-strip-inner {
+  will-change: transform;
+}
+
+.mc-piston-unit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: stretch;
+  z-index: 5;
+  will-change: transform;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.35);
+}
+
+.mc-rs-cell,
+.mc-piston-body-cell {
+  flex: none;
+  overflow: hidden;
+}
+
+.mc-rs-cell {
+  transition: filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.mc-rs-cell.is-active {
+  filter: brightness(1.26);
+  box-shadow: 0 0 18px rgba(255, 58, 42, 0.9);
+  z-index: 2;
+}
+
+.mc-rs-cell img,
+.mc-piston-body-cell img,
+.mc-piston-head-cell img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.mc-piston-rod {
+  position: absolute;
+  top: 50%;
+  width: 0;
+  z-index: 4;
+  transform: translateY(-50%);
+  background-image: url('/icons/piston/piston_shaft.png');
+  background-position: left center;
+  background-repeat: repeat-x;
+  image-rendering: pixelated;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.mc-piston-head-cell {
+  position: absolute;
+  top: 0;
+  z-index: 6;
+  will-change: transform;
+  box-shadow: 3px 0 10px rgba(0, 0, 0, 0.42);
+}
+
+.mc-piston-spark {
+  position: absolute;
+  z-index: 8;
+  background: #ff4a3d;
+  box-shadow: 0 0 8px #ff2e1f;
+  pointer-events: none;
+}
+
+/* ── 17. 移动端与降级收尾（必须置于文件最末尾） ────────────────────────── */
 @media (max-width: 640px) {
   .vp-doc table {
     display: block;
@@ -1147,8 +1331,18 @@ body::before {
     transform: none !important;
   }
 
+  .VPSidebar .VPSidebarItem.is-link > .item,
+  .VPSidebar .nav:has(.VPSidebarItem.is-link > .item:hover)
+    .VPSidebarItem.is-link
+    > .item:not(:hover) {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
   .mc-xp-canvas,
-  .mc-fx-canvas {
+  .mc-fx-canvas,
+  .mc-piston-stage {
     display: none !important;
   }
 }
