@@ -24,7 +24,15 @@ import RankAsideCard from './RankAsideCard.vue'
 
 const { Layout } = DefaultTheme
 const { route } = useRouter()
-const { isDark } = useData()
+const { isDark, frontmatter } = useData()
+
+/* ── ⑭ 窄屏（<1280px）首页底部内联展示在线动态卡片，避免与右侧栏双挂载重复请求 ── */
+const isNarrow = ref(false)
+let narrowMql = null
+const syncNarrow = () => {
+  if (!narrowMql) return
+  isNarrow.value = narrowMql.matches
+}
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -841,6 +849,9 @@ const onDocClick = (event) => {
 }
 
 onMounted(() => {
+  narrowMql = window.matchMedia('(max-width: 1279px)')
+  syncNarrow()
+  narrowMql.addEventListener?.('change', syncNarrow)
   ensureSpriteAssets()
   syncAmbient()
   openDetailsForHash()
@@ -861,6 +872,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  narrowMql?.removeEventListener?.('change', syncNarrow)
+  narrowMql = null
   cancelPageEnter()
   closeLightbox()
   stopTypewriter(true)
@@ -897,7 +910,15 @@ onUnmounted(() => {
       </div>
     </template>
     <template #aside-outline-after>
-      <RankAsideCard />
+      <RankAsideCard v-if="!isNarrow" />
+    </template>
+    <template #doc-footer-before>
+      <div
+        v-if="isNarrow && frontmatter.pageClass === 'mc-home'"
+        class="mc-rank-inline-slot"
+      >
+        <RankAsideCard />
+      </div>
     </template>
     <template #not-found>
       <div class="mc-404">
