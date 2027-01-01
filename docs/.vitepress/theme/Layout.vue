@@ -20,6 +20,7 @@ import { useData, useRouter } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { fetchServerStatus, SERVER_STATUS_CONFIG } from './serverStatus'
+import RankAsideCard from './RankAsideCard.vue'
 
 const { Layout } = DefaultTheme
 const { route } = useRouter()
@@ -894,6 +895,9 @@ onUnmounted(() => {
       <div class="mc-xp-track" :class="{ 'is-full': xpFull }" aria-hidden="true">
         <div class="mc-xp-fill"></div>
       </div>
+    </template>
+    <template #aside-outline-after>
+      <RankAsideCard />
     </template>
     <template #not-found>
       <div class="mc-404">
