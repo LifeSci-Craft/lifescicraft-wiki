@@ -1,12 +1,41 @@
 ---
 title: Wiki 主页
+pageClass: mc-home
 ---
 
 <div class="mc-hero">
 <img src="/covers/0_home__26.3WildernessBound.webp" alt="LifeSci-Craft" class="hero-cover" width="1170" height="500" decoding="async" />
 <div class="mc-hero-overlay">
+<div class="mc-hero-pill"><span class="mc-hero-dot"></span>Java 26.3 · 原版生存</div>
 <h1 class="mc-hero-title">LifeSci-Craft Wiki</h1>
 <p class="mc-hero-sub">生命科学大学生和朋友们的原版生存方块世界</p>
+<div class="mc-hero-actions">
+<a href="/guide/newbie" class="mc-btn mc-btn-primary">新玩家指南</a>
+<a href="/guide/rules" class="mc-btn mc-btn-ghost">查看服务器规则</a>
+</div>
+</div>
+</div>
+
+<div class="mc-kpi-grid">
+<div class="mc-kpi-card">
+<div class="mc-kpi-head"><img src="/icons/item__knowledge_book.png" class="mc-kpi-icon" alt="" width="128" height="128" /><span class="mc-kpi-label">游戏版本</span></div>
+<div class="mc-kpi-value">Java 26.3</div>
+<div class="mc-kpi-sub">跟随官方最新正式版</div>
+</div>
+<div class="mc-kpi-card">
+<div class="mc-kpi-head"><img src="/icons/item__ender_pearl.png" class="mc-kpi-icon" alt="" width="128" height="128" /><span class="mc-kpi-label">群组子服</span></div>
+<div class="mc-kpi-value">3 个子服</div>
+<div class="mc-kpi-sub">生存 · 创造 · 镜像</div>
+</div>
+<div class="mc-kpi-card">
+<div class="mc-kpi-head"><img src="/icons/item__clock_00.png" class="mc-kpi-icon" alt="" width="128" height="128" /><span class="mc-kpi-label">自动备份</span></div>
+<div class="mc-kpi-value">每小时</div>
+<div class="mc-kpi-sub">PrimeBackup 增量存档</div>
+</div>
+<div class="mc-kpi-card">
+<div class="mc-kpi-head"><img src="/icons/item__written_book.png" class="mc-kpi-icon" alt="" width="128" height="128" /><span class="mc-kpi-label">加入方式</span></div>
+<div class="mc-kpi-value">邀请制</div>
+<div class="mc-kpi-sub">正版账号 + 白名单</div>
 </div>
 </div>
 

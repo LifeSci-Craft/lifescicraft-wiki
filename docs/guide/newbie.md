@@ -58,11 +58,14 @@ title: 新玩家指南
 
 </details>
 
-<div class="mc-note">
-<img src="/icons/block__torch.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
+<div class="mc-advancement">
+<img src="/icons/item__diamond.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
-
-**小贴士**：本 Wiki 会随服务器更新持续维护，若发现内容有误或想补充玩法介绍，欢迎向管理组提供素材与反馈。
-
+<div class="mc-advancement-kicker">进度达成</div>
+<div class="mc-advancement-title">欢迎来到 LifeSci-Craft！</div>
 </div>
 </div>
+
+::: tip 小贴士
+本 Wiki 会随服务器更新持续维护，若发现内容有误或想补充玩法介绍，欢迎向管理组提供素材与反馈。
+:::

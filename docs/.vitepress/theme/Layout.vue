@@ -1,30 +1,66 @@
 <script setup>
 /*
- * 自定义 Layout，叠加五项交互增强：
+ * 自定义 Layout，在原有 5 项交互增强上叠加 P0–P2 界面增强：
  *
  * ① 切页正文轻淡入
- *    直接给 #VPContent 加快启轻淡入 + 微上浮，避免全屏遮罩引起的「新页闪 1 帧 + 空屏」。
- *
  * ② 搜索 / 锚点跳转到折叠块内时自动展开祖先 <details>
- *
  * ③ 收起折叠块时，临时抑制标题条上「悬停预览」的三角形旋转
- *    仅在指针仍悬停于标题条时生效，并用 WeakMap 跟踪清理，避免键盘/触屏泄漏。
- *
  * ④ 点击「不可展开的框」时给一次轻横向微抖反馈
- *    prefers-reduced-motion 与划选文字复制场景下跳过，且用 WeakMap + 超时兜底防止监听泄漏。
- *
  * ⑤ 实机截图点击放大预览（Lightbox）
+ * ⑥ 按当前页封面切换氛围背景与分区「群系色」
+ * ⑦ 经验条式阅读进度（rAF 节流）
+ * ⑧ 导览卡鼠标光斑跟随（仅精细指针悬停设备）
+ * ⑨ 日夜切换圆形扩散（View Transitions）
+ * ⑩ 自定义 404 页面（#not-found 插槽）
  */
-import { useRouter } from 'vitepress'
+import { useData, useRouter } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 
 const { Layout } = DefaultTheme
 const { route } = useRouter()
+const { isDark } = useData()
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/* ── ⑨ 日夜切换圆形扩散（View Transitions） ─────────── */
+
+const enableTransitions = () =>
+  typeof document !== 'undefined' &&
+  'startViewTransition' in document &&
+  !prefersReducedMotion()
+
+provide('toggle-appearance', async ({ clientX: x, clientY: y }) => {
+  if (!enableTransitions()) {
+    isDark.value = !isDark.value
+    return
+  }
+
+  const clipPath = [
+    `circle(0px at ${x}px ${y}px)`,
+    `circle(${Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    )}px at ${x}px ${y}px)`,
+  ]
+
+  await document.startViewTransition(async () => {
+    isDark.value = !isDark.value
+    await nextTick()
+  }).ready
+
+  document.documentElement.animate(
+    { clipPath: isDark.value ? clipPath.reverse() : clipPath },
+    {
+      duration: 380,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'forwards',
+      pseudoElement: `::view-transition-${isDark.value ? 'old' : 'new'}(root)`,
+    },
+  )
+})
 
 /* ── ① 切页正文轻淡入 ───────────────────────────────── */
 
@@ -96,6 +132,88 @@ const onKeydown = (event) => {
   }
 }
 
+/* ── ⑥ 氛围背景与分区「群系色」同步 ─────────────────── */
+
+const VIVID_COVERS = new Set([
+  '5_faq__MCKeyArt.webp',
+  '7_clnews__TrailsAndTales.webp',
+])
+
+const resolveSection = (path) => {
+  if (!path || path === '/') return 'home'
+  if (path.startsWith('/guide/newbie')) return 'newbie'
+  if (path.startsWith('/guide/rules')) return 'rules'
+  if (path.startsWith('/guide/faq')) return 'faq'
+  if (path.startsWith('/features/mods')) return 'mods'
+  if (path.startsWith('/features/datapacks')) return 'datapacks'
+  if (path.startsWith('/features/mcdr')) return 'mcdr'
+  if (path.startsWith('/features')) return 'features'
+  if (path.startsWith('/commands')) return 'commands'
+  if (path.startsWith('/updates')) return 'updates'
+  if (path.startsWith('/links')) return 'links'
+  return 'home'
+}
+
+const syncAmbient = () => {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.dataset.section = resolveSection(route.path)
+
+  const cover = document.querySelector('.mc-hero .hero-cover')
+  const src = cover?.getAttribute('src') || ''
+  const m = src.match(/\/covers\/([^/]+\.webp)$/)
+  if (m) {
+    const file = m[1]
+    root.style.setProperty('--mc-ambient', `url('/covers/ambient/${file}')`)
+    if (VIVID_COVERS.has(file)) {
+      root.dataset.ambientTone = 'vivid'
+    } else {
+      delete root.dataset.ambientTone
+    }
+  } else {
+    root.style.setProperty('--mc-ambient', "url('/covers/ambient/0_home__26.3WildernessBound.webp')")
+    delete root.dataset.ambientTone
+  }
+}
+
+/* ── ⑦ 经验条式阅读进度 ─────────────────────────────── */
+
+let xpRaf = 0
+
+const updateXpBar = () => {
+  xpRaf = 0
+  if (typeof document === 'undefined') return
+  const doc = document.documentElement
+  const max = doc.scrollHeight - window.innerHeight
+  const progress = max > 12 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+  doc.style.setProperty('--mc-xp', progress.toFixed(4))
+}
+
+const onScroll = () => {
+  if (xpRaf) return
+  xpRaf = requestAnimationFrame(updateXpBar)
+}
+
+/* ── ⑧ 导览卡光斑跟随 ───────────────────────────────── */
+
+const onPointerMove = (event) => {
+  if (event.pointerType !== 'mouse') return
+  const target = event.target
+  if (!(target instanceof Element)) return
+  const card = target.closest('.vp-doc a.mc-card')
+  if (!(card instanceof HTMLElement)) return
+  const rect = card.getBoundingClientRect()
+  card.style.setProperty('--mx', `${Math.round(event.clientX - rect.left)}px`)
+  card.style.setProperty('--my', `${Math.round(event.clientY - rect.top)}px`)
+}
+
+/* ── ⑩ 自定义 404：触发 VitePress 本地搜索 ─────────── */
+
+const openSearch = () => {
+  const btn = document.querySelector('#local-search button, .VPNavBarSearch button')
+  if (btn instanceof HTMLElement) btn.click()
+}
+
 /* ── ② 锚点 / 本地搜索跳转到折叠块内时自动展开 ─────── */
 
 let scrollRaf = 0
@@ -141,6 +259,8 @@ watch(
     nextTick(() => {
       playPageEnter()
       openDetailsForHash()
+      syncAmbient()
+      updateXpBar()
     })
   },
 )
@@ -162,6 +282,9 @@ const clearSuppress = (summary) => {
 const onToggle = (event) => {
   const el = event.target
   if (!(el instanceof HTMLDetailsElement)) return
+
+  // 折叠块展开/收起后页面总高变化，同步刷新经验条
+  requestAnimationFrame(updateXpBar)
 
   const summary = el.querySelector(':scope > summary')
   if (!(summary instanceof HTMLElement)) return
@@ -240,11 +363,16 @@ const onDocClick = (event) => {
 }
 
 onMounted(() => {
+  syncAmbient()
   openDetailsForHash()
+  updateXpBar()
   window.addEventListener('hashchange', openDetailsForHash)
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll, { passive: true })
   document.addEventListener('toggle', onToggle, true)
   document.addEventListener('click', onDocClick)
+  document.addEventListener('pointermove', onPointerMove, { passive: true })
 })
 
 onUnmounted(() => {
@@ -254,15 +382,54 @@ onUnmounted(() => {
     cancelAnimationFrame(scrollRaf)
     scrollRaf = 0
   }
+  if (xpRaf) {
+    cancelAnimationFrame(xpRaf)
+    xpRaf = 0
+  }
   window.removeEventListener('hashchange', openDetailsForHash)
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('resize', onScroll)
   document.removeEventListener('toggle', onToggle, true)
   document.removeEventListener('click', onDocClick)
+  document.removeEventListener('pointermove', onPointerMove)
 })
 </script>
 
 <template>
-  <Layout />
+  <Layout>
+    <template #layout-top>
+      <div class="mc-xp-track" aria-hidden="true">
+        <div class="mc-xp-fill"></div>
+      </div>
+    </template>
+    <template #not-found>
+      <div class="mc-404">
+        <div class="mc-404-card">
+          <div class="mc-404-slot">
+            <img
+              src="/icons/item__recovery_compass_00.png"
+              class="mc-icon"
+              alt="追溯指针"
+              width="48"
+              height="48"
+            />
+          </div>
+          <div class="mc-404-code">404</div>
+          <h1 class="mc-404-title">你好像迷路了</h1>
+          <p class="mc-404-desc">
+            这个坐标没有加载任何区块。可以回到主页，或直接搜索你要查找的文档。
+          </p>
+          <div class="mc-404-actions">
+            <a href="/" class="mc-404-btn primary">返回 Wiki 主页</a>
+            <button type="button" class="mc-404-btn" @click="openSearch">
+              搜索文档
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </Layout>
   <Teleport to="body">
     <div
       v-if="lightbox"

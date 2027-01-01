@@ -3,6 +3,7 @@ import DefaultTheme from 'vitepress/theme'
 import Layout from './Layout.vue'
 import McExpandAll from './McExpandAll.vue'
 import './custom.css'
+import './enhance.css'
 
 export default {
   extends: DefaultTheme,
