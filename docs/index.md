@@ -6,7 +6,7 @@ pageClass: mc-home
 <div class="mc-hero">
 <img src="/covers/0_home__26.3WildernessBound.webp" alt="LifeSci-Craft" class="hero-cover" width="1170" height="500" decoding="async" />
 <div class="mc-hero-overlay">
-<div class="mc-hero-pill"><span class="mc-hero-dot"></span>Java 26.3 · 原版生存</div>
+<div class="mc-hero-pill" data-status="unconfigured" title="尚未配置实时状态检测"><span class="mc-hero-dot"></span><span class="mc-hero-pill-text">Java 26.4.1 · 原版生存</span></div>
 <h1 class="mc-hero-title">LifeSci-Craft Wiki</h1>
 <p class="mc-hero-sub">生命科学大学生和朋友们的原版生存方块世界</p>
 <div class="mc-hero-actions">
@@ -19,7 +19,7 @@ pageClass: mc-home
 <div class="mc-kpi-grid">
 <div class="mc-kpi-card">
 <div class="mc-kpi-head"><img src="/icons/item__knowledge_book.png" class="mc-kpi-icon" alt="" width="128" height="128" /><span class="mc-kpi-label">游戏版本</span></div>
-<div class="mc-kpi-value">Java 26.3</div>
+<div class="mc-kpi-value">Java 26.4.1</div>
 <div class="mc-kpi-sub">跟随官方最新正式版</div>
 </div>
 <div class="mc-kpi-card">
@@ -106,7 +106,7 @@ pageClass: mc-home
 
 | 项目 | 内容 |
 | --- | --- |
-| 游戏版本 | Minecraft Java Edition 26.3（原版玩法）——会尽可能跟随 Mojang 官方发布的最新版本更新（在模组支持的前提下） |
+| 游戏版本 | Minecraft Java Edition 26.4.1（原版玩法）——会尽可能跟随 Mojang 官方发布的最新版本更新（在模组支持的前提下） |
 | 服务端架构 | Fabric 服务端 + MCDReforged；群组端使用 Velocity，三个子服务器互相连通 |
 | 子服务器 | 生存服 Survival（主要活动区）／ 创造服 Creative（超平坦，自由设计）／ 镜像服 Mirror（默认关闭，测试专用） |
 | 主要玩法 | 原版生存：从零收集资源、建造家园、推进原版进度，与同伴共同经营这个世界 |

@@ -24,7 +24,7 @@ title: 新玩家指南
 <details class="mc-section" open>
 <summary><span class="mc-t"><img src="/icons/item__iron_pickaxe.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />先把这几件事确认好</span></summary>
 
-- **游戏版本**：Minecraft Java Edition 26.3
+- **游戏版本**：Minecraft Java Edition 26.4.1
 - **客户端推荐**：本服是 Fabric 生存服，**用原版客户端也能进服**；但[特殊功能](/features/)里的多数功能（投影共享、语音聊天、数据包交互界面等）只有专用客户端才能体验
   - 建议直接使用**官方 QQ 群里的最新整合客户端**：所需模组已内置，还包含大量性能与体验优化，开箱即用
   - 客户端的下载与更新方式见群公告 / 群文件

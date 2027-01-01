@@ -256,11 +256,18 @@ body::before {
   border-color: var(--mc-glass-hairline);
 }
 
-/* ── 4. 物品栏格子图标底座（致敬 MC 背包格内凹斜面） ──────────────────── */
-.vp-doc a.mc-card .mc-icon,
-.vp-doc details.mc-section > summary .mc-icon,
-.mc-head .mc-icon,
-.mc-kpi-icon,
+/* ── 4. 物品栏格子图标底座（致敬 MC 背包格内凹斜面） + 不死图腾翻转特效 ─── */
+
+/*
+ * JS 在水合后会将 .mc-card / details.mc-section / .mc-head / .mc-kpi-card 中的图标
+ * 包裹在 <span class="mc-slot"> 中，确保悬停时「灰色格子保持不动，里面的物品做 3D 图腾翻转」。
+ * 尚未包裹时（SSR 首帧）仍回退到直接给 img 上边框与底色，避免布局抖动。
+ */
+.mc-slot,
+.vp-doc a.mc-card > .mc-icon,
+.vp-doc details.mc-section > summary > .mc-t > .mc-icon,
+.mc-head > .mc-icon,
+.mc-kpi-head > .mc-kpi-icon,
 .mc-404-slot .mc-icon {
   box-sizing: content-box;
   padding: 5px;
@@ -269,18 +276,50 @@ body::before {
   box-shadow:
     inset 2px 2px 0 #373737,
     inset -2px -2px 0 #ffffff;
-  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+  transition: background-color 0.18s ease, box-shadow 0.22s ease;
 }
 
-.dark .vp-doc a.mc-card .mc-icon,
-.dark .vp-doc details.mc-section > summary .mc-icon,
-.dark .mc-head .mc-icon,
-.dark .mc-kpi-icon,
+.dark .mc-slot,
+.dark .vp-doc a.mc-card > .mc-icon,
+.dark .vp-doc details.mc-section > summary > .mc-t > .mc-icon,
+.dark .mc-head > .mc-icon,
+.dark .mc-kpi-head > .mc-kpi-icon,
 .dark .mc-404-slot .mc-icon {
   background: #3a3d42;
   box-shadow:
     inset 2px 2px 0 #181a1d,
     inset -2px -2px 0 #5b6068;
+}
+
+.mc-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  position: relative;
+  overflow: visible;
+  perspective: 320px;
+}
+
+.mc-slot > .mc-icon,
+.mc-slot > .mc-kpi-icon {
+  display: block;
+  position: relative;
+  z-index: 2;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform;
+}
+
+.vp-doc a.mc-card .mc-slot {
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
 }
 
 .vp-doc a.mc-card .mc-icon {
@@ -289,23 +328,105 @@ body::before {
   margin-top: 0;
 }
 
+.vp-doc details.mc-section > summary .mc-slot,
+.mc-head .mc-slot {
+  width: 20px;
+  height: 20px;
+}
+
 .vp-doc details.mc-section > summary .mc-icon,
 .mc-head .mc-icon {
   width: 20px;
   height: 20px;
 }
 
-/* 悬停时格子微微提亮，模拟游戏内光标选中背包格 */
+.mc-kpi-head .mc-slot {
+  width: 18px;
+  height: 18px;
+}
+
+/* 图腾触发时格子外缘轻微亮起（内部图标的 360° 翻转与粒子由 Layout.vue 精确驱动） */
+@keyframes mc-slot-flash {
+  0% {
+    box-shadow:
+      inset 2px 2px 0 #373737,
+      inset -2px -2px 0 #ffffff,
+      0 0 0 0 rgba(255, 226, 89, 0);
+  }
+  28% {
+    box-shadow:
+      inset 2px 2px 0 #373737,
+      inset -2px -2px 0 #ffffff,
+      0 0 0 2px rgba(255, 234, 102, 0.72),
+      0 0 16px rgba(108, 235, 86, 0.62);
+  }
+  100% {
+    box-shadow:
+      inset 2px 2px 0 #373737,
+      inset -2px -2px 0 #ffffff,
+      0 0 0 0 rgba(255, 226, 89, 0);
+  }
+}
+
+@keyframes mc-slot-flash-dark {
+  0% {
+    box-shadow:
+      inset 2px 2px 0 #181a1d,
+      inset -2px -2px 0 #5b6068,
+      0 0 0 0 rgba(255, 226, 89, 0);
+  }
+  28% {
+    box-shadow:
+      inset 2px 2px 0 #181a1d,
+      inset -2px -2px 0 #5b6068,
+      0 0 0 2px rgba(255, 234, 102, 0.78),
+      0 0 18px rgba(108, 235, 86, 0.65);
+  }
+  100% {
+    box-shadow:
+      inset 2px 2px 0 #181a1d,
+      inset -2px -2px 0 #5b6068,
+      0 0 0 0 rgba(255, 226, 89, 0);
+  }
+}
+
+.mc-slot.is-totem-pop {
+  z-index: 25;
+  animation: mc-slot-flash 1.8s ease both;
+}
+
+.dark .mc-slot.is-totem-pop {
+  animation: mc-slot-flash-dark 1.8s ease both;
+}
+
+/* 悬停卡片/标题时让格子微提亮，同时允许图标弹出格子边框不被裁切 */
 @media (hover: hover) and (pointer: fine) {
-  .vp-doc a.mc-card:hover .mc-icon,
-  .vp-doc details.mc-section > summary:hover .mc-icon {
+  .vp-doc a.mc-card:hover .mc-slot,
+  .vp-doc details.mc-section > summary:hover .mc-slot,
+  .mc-head:hover .mc-slot,
+  .mc-kpi-card:hover .mc-slot,
+  .mc-slot:hover {
     background: #9f9f9f;
   }
 
-  .dark .vp-doc a.mc-card:hover .mc-icon,
-  .dark .vp-doc details.mc-section > summary:hover .mc-icon {
+  .dark .vp-doc a.mc-card:hover .mc-slot,
+  .dark .vp-doc details.mc-section > summary:hover .mc-slot,
+  .dark .mc-head:hover .mc-slot,
+  .dark .mc-kpi-card:hover .mc-slot,
+  .dark .mc-slot:hover {
     background: #484c53;
   }
+}
+
+/* 全局全屏特效画布：绘制原版经验球贴图粒子与图腾 glitter 粒子（不被任何容器裁切） */
+.mc-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 60;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 
 /* ── 5. 导览卡片：分区群系色 + 光斑跟随 ────────────────────────────────── */
@@ -314,8 +435,17 @@ body::before {
   --mx: 50%;
   --my: 50%;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
+}
+
+/* 允许图标弹出卡片边框，同时让鼠标跟随高光贴合卡片圆角 */
+.vp-doc a.mc-card::before {
+  border-radius: 10px;
+}
+
+.vp-doc a.mc-card:hover {
+  z-index: 6;
 }
 
 /* 左侧 3px 分区色条 */
@@ -458,8 +588,63 @@ body::before {
   width: 7px;
   height: 7px;
   border-radius: 999px;
+  background: #9aa3a0;
+  box-shadow: 0 0 6px rgba(154, 163, 160, 0.55);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@keyframes mc-dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.mc-hero-pill[data-status='online'] .mc-hero-dot {
   background: #69e287;
   box-shadow: 0 0 8px #69e287;
+  animation: mc-dot-pulse 2.2s ease-in-out infinite;
+}
+
+.mc-hero-pill[data-status='offline'] .mc-hero-dot {
+  background: #ef5b5b;
+  box-shadow: 0 0 8px rgba(239, 91, 91, 0.85);
+}
+
+.mc-hero-pill[data-status='checking'] .mc-hero-dot {
+  background: #f0c24b;
+  box-shadow: 0 0 8px rgba(240, 194, 75, 0.75);
+  animation: mc-dot-pulse 1s ease-in-out infinite;
+}
+
+.mc-hero-pill[data-status='unconfigured'] .mc-hero-dot {
+  background: #9ca7a3;
+  box-shadow: none;
+}
+
+.mc-hero-pill {
+  cursor: help;
+}
+
+/* 封面副标题打字机光标与防跳高预留 */
+.vp-doc .mc-hero-sub {
+  min-height: 1.5em;
+}
+
+@keyframes mc-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.vp-doc .mc-hero-sub.mc-typing::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.14em;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  animation: mc-caret-blink 0.85s steps(1, end) infinite;
 }
 
 .mc-hero-actions {
@@ -553,6 +738,13 @@ body::before {
   border-radius: 10px;
   border: 1px solid var(--mc-glass-hairline);
   min-width: 0;
+  overflow: visible;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease;
+}
+
+.mc-kpi-card:active {
+  transform: scale(0.985);
 }
 
 .mc-kpi-head {
@@ -722,7 +914,26 @@ body::before {
     ),
     linear-gradient(90deg, #86f94d 0%, #44cf5e 60%, #2ea652 100%);
   box-shadow: 0 0 8px rgba(102, 232, 92, 0.55);
-  transition: transform 0.08s linear;
+  transition: transform 0.08s linear, box-shadow 0.28s ease;
+}
+
+@keyframes mc-xp-full-flash {
+  0% {
+    box-shadow: 0 0 8px rgba(102, 232, 92, 0.55);
+    filter: brightness(1);
+  }
+  35% {
+    box-shadow: 0 0 18px rgba(168, 255, 77, 0.95), 0 2px 26px rgba(68, 207, 94, 0.85);
+    filter: brightness(1.32);
+  }
+  100% {
+    box-shadow: 0 0 12px rgba(126, 245, 66, 0.72);
+    filter: brightness(1.06);
+  }
+}
+
+.mc-xp-track.is-full .mc-xp-fill {
+  animation: mc-xp-full-flash 0.9s ease both;
 }
 
 /* ── 11. 表格美化（P2 #17） ────────────────────────────────────────────── */
@@ -909,12 +1120,35 @@ body::before {
   .mc-xp-fill,
   .vp-doc a.mc-card::before,
   .vp-doc a.mc-btn,
+  .mc-slot,
   .vp-doc a.mc-card .mc-icon,
-  .vp-doc details.mc-section > summary .mc-icon {
+  .vp-doc details.mc-section > summary .mc-icon,
+  .mc-hero-dot {
     transition: none !important;
+    animation: none !important;
+  }
+
+  .vp-doc a.mc-card:hover .mc-slot > .mc-icon,
+  .vp-doc details.mc-section > summary:hover .mc-slot > .mc-icon,
+  .mc-head:hover .mc-slot > .mc-icon,
+  .mc-kpi-card:hover .mc-slot > .mc-kpi-icon,
+  .mc-slot:hover > .mc-icon,
+  .mc-slot:hover > .mc-kpi-icon,
+  .vp-doc a.mc-card:hover .mc-slot,
+  .vp-doc details.mc-section > summary:hover .mc-slot,
+  .mc-head:hover .mc-slot,
+  .mc-kpi-card:hover .mc-slot,
+  .mc-slot:hover,
+  .mc-hero-sub.mc-typing::after {
+    animation: none !important;
   }
 
   .vp-doc a.mc-btn:hover {
     transform: none !important;
+  }
+
+  .mc-xp-canvas,
+  .mc-fx-canvas {
+    display: none !important;
   }
 }
