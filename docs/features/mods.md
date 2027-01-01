@@ -2,7 +2,13 @@
 title: 服务端 Mod
 ---
 
-<img src="/covers/3_feature__TechnicallyUpdated.jpg" alt="服务端 Mod" class="hero-cover" width="1140" height="565" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/3_feature__TechnicallyUpdated.webp" alt="服务端 Mod" class="hero-cover" width="1140" height="565" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">服务端 Mod</h1>
+<p class="mc-hero-sub">Carpet、投影共享、语音聊天等 8 项模组功能</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__golden_apple.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -17,6 +23,8 @@ title: 服务端 Mod
 </div>
 </div>
 
+<McExpandAll />
+
 ## 一、地毯功能 Carpet（含 TIS / Gugle 附属）
 
 <details class="mc-section">
@@ -27,7 +35,7 @@ title: 服务端 Mod
 Carpet 是一套不改变原版玩法的服务端模组：它给服务器加上技术向工具与性能优化，并开放一些便利指令。本服同时安装了它的两个扩展——**TIS Addition**（更多规则、日志与调试工具）与 **Gugle's Carpet Addition（GCA）**（假人管理与实用小功能）。
 
 <figure class="feature-shot">
-<img src="/features/carpet_gca.png" alt="右键假人即可打开它的物品栏（GCA）" width="704" height="882" loading="lazy" decoding="async" />
+<img src="/features/carpet_gca.webp" alt="右键假人即可打开它的物品栏（GCA）" width="704" height="882" loading="lazy" decoding="async" />
 <figcaption>右键假人即可打开它的物品栏（GCA）</figcaption>
 </figure>
 
@@ -62,7 +70,7 @@ Carpet 是一套不改变原版玩法的服务端模组：它给服务器加上�
 Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步步盖。Syncmatica 让投影能**在服务器里共享**：一个人上传，所有人都用同一份蓝图，不再需要互传文件。
 
 <figure class="feature-shot">
-<img src="/features/syncmatica.png" alt="服务器投影列表：在这里浏览和下载其他人分享的投影" width="1400" height="900" loading="lazy" decoding="async" />
+<img src="/features/syncmatica.webp" alt="服务器投影列表：在这里浏览和下载其他人分享的投影" width="1400" height="900" loading="lazy" decoding="async" />
 <figcaption>服务器投影列表：在这里浏览和下载其他人分享的投影</figcaption>
 </figure>
 
@@ -91,7 +99,7 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 把任意一张图片渲染成**原版地图**，放进物品展示框就能当壁画、像素海报用，没装模组的原版客户端也能正常看到。
 
 <figure class="feature-shot">
-<img src="/features/image2map.png" alt="用图片生成的地图，装进展示框就是一幅像素壁画" width="1400" height="740" loading="lazy" decoding="async" />
+<img src="/features/image2map.webp" alt="用图片生成的地图，装进展示框就是一幅像素壁画" width="1400" height="740" loading="lazy" decoding="async" />
 <figcaption>用图片生成的地图，装进展示框就是一幅像素壁画</figcaption>
 </figure>
 
@@ -131,7 +139,7 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 而且不止潜影盒：**工作台、切石机、末影箱、铁砧、收纳袋**都能这样开，等于把这一整类容器都变成了「随身打开」。
 
 <figure class="feature-shot">
-<img src="/features/quickshulker.png" alt="不放下潜影盒，也能直接打开查看里面的物品" width="1400" height="704" loading="lazy" decoding="async" />
+<img src="/features/quickshulker.webp" alt="不放下潜影盒，也能直接打开查看里面的物品" width="1400" height="704" loading="lazy" decoding="async" />
 <figcaption>不放下潜影盒，也能直接打开查看里面的物品</figcaption>
 </figure>
 
@@ -197,7 +205,7 @@ Litematica 能把一张「投影」（蓝图）叠加到世界里，照着一步
 游戏内语音聊天：按**距离远近**听到附近玩家说话，声音还带 3D 方位感；也可以创建频道，和远方的队友随时通话。
 
 <figure class="feature-shot">
-<img src="/features/voicechat.png" alt="按 V 打开的语音聊天菜单" width="1400" height="788" loading="lazy" decoding="async" />
+<img src="/features/voicechat.webp" alt="按 V 打开的语音聊天菜单" width="1400" height="788" loading="lazy" decoding="async" />
 <figcaption>按 V 打开的语音聊天菜单</figcaption>
 </figure>
 

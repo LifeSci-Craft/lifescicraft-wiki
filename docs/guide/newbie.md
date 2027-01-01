@@ -2,20 +2,26 @@
 title: 新玩家指南
 ---
 
-<img src="/covers/1_guide__CavesAndCliffs.jpg" alt="新玩家指南" class="hero-cover" width="1920" height="1080" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/1_guide__CavesAndCliffs.webp" alt="新玩家指南" class="hero-cover" width="1920" height="1080" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">新玩家指南</h1>
+<p class="mc-hero-sub">入服准备、首次连入与上手建议</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__cake.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
 <div>
 
-**欢迎加入 LifeSci-Craft！**按顺序阅读本页，即可完成入服准备、顺利进入游戏。遇到问题可先查阅[常见问题 FAQ](/guide/faq)。
+<strong>欢迎加入 LifeSci-Craft！</strong>按顺序阅读本页，即可完成入服准备、顺利进入游戏。遇到问题可先查阅[常见问题 FAQ](/guide/faq)。
 
 </div>
 </div>
 
 ## 入服前准备
 
-<details class="mc-section">
+<details class="mc-section" open>
 <summary><span class="mc-t"><img src="/icons/item__iron_pickaxe.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />先把这几件事确认好</span></summary>
 
 - **游戏版本**：Minecraft Java Edition 26.3
@@ -29,7 +35,7 @@ title: 新玩家指南
 
 ## 首次入服
 
-<details class="mc-section">
+<details class="mc-section" open>
 <summary><span class="mc-t"><img src="/icons/item__oak_door.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />第一次连上服务器</span></summary>
 
 1. 启动 Minecraft，进入「多人游戏」，点击「添加服务器」
@@ -43,7 +49,7 @@ title: 新玩家指南
 
 ## 上手建议
 
-<details class="mc-section">
+<details class="mc-section" open>
 <summary><span class="mc-t"><img src="/icons/block__oak_sapling.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />怎么开始玩</span></summary>
 
 - 先通读[服务器规则](/guide/rules)，避免无意间违规

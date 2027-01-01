@@ -2,7 +2,13 @@
 title: 常见问题 FAQ
 ---
 
-<img src="/covers/5_faq__MCKeyArt.jpg" alt="常见问题 FAQ" class="hero-cover" width="2000" height="1125" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/5_faq__MCKeyArt.webp" alt="常见问题 FAQ" class="hero-cover" width="2000" height="1125" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">常见问题 FAQ</h1>
+<p class="mc-hero-sub">入服、账号、存档与玩法高频答疑</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__paper.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -12,6 +18,8 @@ title: 常见问题 FAQ
 
 </div>
 </div>
+
+<McExpandAll />
 
 ## 入服与客户端
 

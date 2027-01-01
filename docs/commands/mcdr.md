@@ -2,7 +2,13 @@
 title: MCDR 相关命令
 ---
 
-<img src="/covers/4_command__ExplorationUpdate.jpg" alt="MCDR 相关命令" class="hero-cover" width="2000" height="848" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/4_command__ExplorationUpdate.webp" alt="MCDR 相关命令" class="hero-cover" width="2000" height="848" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">MCDR 相关命令</h1>
+<p class="mc-hero-sub">以 !! 开头的计算器、信息查询与镜像服控制</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/block__command_block_side.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -14,6 +20,8 @@ title: MCDR 相关命令
 
 </div>
 </div>
+
+<McExpandAll />
 
 ## 计算器 AdvancedCalculator
 

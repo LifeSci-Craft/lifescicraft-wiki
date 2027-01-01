@@ -2,7 +2,13 @@
 title: 特殊功能
 ---
 
-<img src="/covers/3_feature__TechnicallyUpdated.jpg" alt="特殊功能" class="hero-cover" width="1140" height="565" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/3_feature__TechnicallyUpdated.webp" alt="特殊功能" class="hero-cover" width="1140" height="565" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">特殊功能</h1>
+<p class="mc-hero-sub">按是否需要安装客户端模组分类查阅</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__golden_apple.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -15,41 +21,28 @@ LifeSci-Craft 在服务端装了不少扩展，让玩法比原版丰富不少。
 </div>
 </div>
 
-<div class="mc-head">
+## 分类导览
+
+<div class="mc-grid">
+<a href="/features/mods" class="mc-card">
 <img src="/icons/item__iron_pickaxe.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
-
-## Mod 与服务端插件
-
+<div class="mc-card-body">
+<div class="mc-card-title">Mod 与服务端插件 <span class="mc-card-badge">8 项</span></div>
+<div class="mc-card-desc">多数需专用客户端；含地毯 Carpet、投影共享 Syncmatica、图片转地图 Image2Map、快捷潜影盒、排行榜、语音聊天、聊天互通与创世神。</div>
 </div>
-
-需要安装模组才能生效的功能。**多数需要专用客户端**；也有像排行榜、聊天互通这样的纯服务端模组，用原版客户端同样能体验。
-
-含地毯功能 Carpet、投影共享 Syncmatica、图片转地图 Image2Map、快捷潜影盒 QuickShulker、排行榜 RankBoard、语音聊天、聊天互通、创世神 WorldEdit，共 8 项。
-
-👉 **[查看 Mod 功能 →](/features/mods)**
-
-<div class="mc-head">
+</a>
+<a href="/features/datapacks" class="mc-card">
 <img src="/icons/item__bundle.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
-
-## 数据包功能
-
+<div class="mc-card-body">
+<div class="mc-card-title">数据包功能 <span class="mc-card-badge">5 项</span></div>
+<div class="mc-card-desc">纯服务端运行，无需安装任何模组，进服即用：自定义头颅合成、武器架、悬挂告示牌、更好的盔甲架与展示框。</div>
 </div>
-
-数据包**完全运行在服务端**，你**不需要安装任何东西**，进服即可使用。
-
-含自定义头颅合成、武器架 Racks、悬挂告示牌、更好的盔甲架编辑、更好的展示框 Better Item Frames，共 5 项。
-
-👉 **[查看数据包功能 →](/features/datapacks)**
-
-<div class="mc-head">
+</a>
+<a href="/features/mcdr" class="mc-card">
 <img src="/icons/block__command_block_side.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
-
-## MCDR 插件
-
+<div class="mc-card-body">
+<div class="mc-card-title">MCDR 插件 <span class="mc-card-badge">3 项</span></div>
+<div class="mc-card-desc">由服务器管理框架提供，指令以 <code>!!</code> 开头：计算器、服务器信息与开服天数工具。</div>
 </div>
-
-由服务器管理框架 MCDR 提供的功能，指令以 `!!` 开头。
-
-含计算器 AdvancedCalculator、服务器信息 Info、开服天数 DayCount NBT，共 3 项。具体指令统一收录在[常用指令 › MCDR 相关命令](/commands/mcdr)。
-
-👉 **[查看 MCDR 插件 →](/features/mcdr)**
+</a>
+</div>

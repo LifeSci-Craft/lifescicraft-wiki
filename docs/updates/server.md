@@ -2,7 +2,13 @@
 title: 服务器更新动态
 ---
 
-<img src="/covers/6_svnews__1.20Banner.jpg" alt="服务器更新动态" class="hero-cover" width="2000" height="855" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/6_svnews__1.20Banner.webp" alt="服务器更新动态" class="hero-cover" width="2000" height="855" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">服务器更新动态</h1>
+<p class="mc-hero-sub">服务端架构、玩法与活动变更记录</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__oak_sign.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -20,7 +26,7 @@ title: 服务器更新动态
 
 </div>
 
-<details class="version">
+<details class="version" open>
 <summary><span class="mc-t">1.0 —— 2026 年 9 月 20 日</span></summary>
 
 - **服务器正式开启**

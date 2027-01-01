@@ -2,7 +2,13 @@
 title: MCDR 插件
 ---
 
-<img src="/covers/overview.jpg" alt="MCDR 插件" class="hero-cover" width="1170" height="500" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/overview.webp" alt="MCDR 插件" class="hero-cover" width="1170" height="500" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">MCDR 插件</h1>
+<p class="mc-hero-sub">计算器、服务器信息与开服天数工具</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/block__command_block_side.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -14,6 +20,8 @@ LifeSci-Craft 的服务器由 **MCDR（MCDReforged）** 管理——它外挂在
 
 </div>
 </div>
+
+<McExpandAll />
 
 ## 一、计算器 AdvancedCalculator
 

@@ -2,7 +2,13 @@
 title: 客户端更新动态
 ---
 
-<img src="/covers/7_clnews__TrailsAndTales.jpg" alt="客户端更新动态" class="hero-cover" width="1920" height="1080" decoding="async" />
+<div class="mc-hero">
+<img src="/covers/7_clnews__TrailsAndTales.webp" alt="客户端更新动态" class="hero-cover" width="1920" height="1080" decoding="async" />
+<div class="mc-hero-overlay">
+<h1 class="mc-hero-title">客户端更新动态</h1>
+<p class="mc-hero-sub">整合包、模组与客户端配置变更记录</p>
+</div>
+</div>
 
 <div class="mc-note">
 <img src="/icons/item__clock_00.png" class="mc-icon" alt="" width="128" height="128" loading="lazy" decoding="async" />
@@ -22,7 +28,7 @@ title: 客户端更新动态
 
 </div>
 
-<details class="version">
+<details class="version" open>
 <summary><span class="mc-t">1.0 —— 2026 年 9 月 20 日</span></summary>
 
 - 配合服务器的功能，加入了对应的模组
