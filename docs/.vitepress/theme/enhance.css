@@ -1599,11 +1599,79 @@ body::before {
   background: color-mix(in srgb, var(--mc-page-accent) 7%, transparent);
 }
 
+/* 窄屏（<1280px）首页内联在线动态卡片容器 */
+.mc-rank-inline-slot {
+  margin: 24px 0 8px;
+}
+
+.mc-rank-inline-slot .mc-rank-card {
+  margin-top: 0;
+  padding: 14px 16px;
+}
+
+.mc-rank-inline-slot .mc-rank-chip-name {
+  max-width: none;
+}
+
 /* ── 17. 移动端与降级收尾（必须置于文件最末尾） ────────────────────────── */
+@media (max-width: 959px) {
+  /* 移动端顶栏不随页面固定，经验条贴屏幕最顶端，避免滚动后悬空压在正文卡片上 */
+  .mc-xp-track {
+    top: 0;
+  }
+
+  /* 放大移动端吸顶栏「目录 / 本页目录」触控热区 */
+  .VPLocalNav .menu,
+  .VPLocalNavOutlineDropdown > button {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
 @media (max-width: 640px) {
   .vp-doc table {
     display: block;
     overflow-x: auto;
+  }
+
+  /* 提示框改为绕排，第二行起正文吃满卡片整宽 */
+  .mc-note {
+    display: block;
+    padding: 12px 14px;
+  }
+
+  .mc-note::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+
+  .mc-note .mc-icon {
+    float: left;
+    width: 22px;
+    height: 22px;
+    margin: 3px 8px 2px 0;
+  }
+
+  .mc-note .mc-slot {
+    float: left;
+    margin: 2px 8px 2px 0;
+  }
+
+  /* 放大移动端按钮与版本折叠标题触控热区 */
+  .vp-doc a.mc-btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .vp-doc details.version > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
 }
 

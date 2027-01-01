@@ -148,6 +148,8 @@ function buildCrawlerKeyframes(stepCount: number, B: number) {
 export function triggerPistonTransition(targetHref: string): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
   if (prefersReducedMotion()) return
+  // 手机窄屏跳过 6–11 份整页 DOM 克隆，交由轻量淡入切页避免低配设备掉帧
+  if (window.innerWidth < 640) return
   if (normalizeRoute(targetHref) === normalizeRoute(window.location.href)) return
 
   const vpContent = document.getElementById('VPContent')
