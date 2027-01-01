@@ -1291,6 +1291,314 @@ body::before {
   pointer-events: none;
 }
 
+/* ── 16.5 右侧栏常驻：服务器在线动态与时长榜卡片 ─────────────────────── */
+.mc-rank-card {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-glass-hairline);
+  box-shadow: var(--mc-shadow-card);
+  color: var(--vp-c-text-1);
+  transition: border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.mc-rank-card:hover {
+  border-color: color-mix(in srgb, var(--mc-page-accent) 36%, var(--mc-glass-hairline));
+}
+
+.mc-rank-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.mc-rank-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mc-rank-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: #34c759;
+  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.2);
+  animation: mcRankPulse 2.4s ease-in-out infinite;
+}
+
+.mc-rank-card[data-state='loading'] .mc-rank-dot {
+  background: #8c99aa;
+  box-shadow: 0 0 0 3px rgba(140, 153, 170, 0.2);
+  animation: none;
+}
+
+.mc-rank-card[data-state='offline'] .mc-rank-dot {
+  background: #e5484d;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.2);
+  animation: none;
+}
+
+@keyframes mcRankPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(52, 199, 89, 0.16); }
+  50%      { box-shadow: 0 0 0 5px rgba(52, 199, 89, 0.28); }
+}
+
+.mc-rank-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--vp-c-text-1);
+}
+
+.mc-rank-count {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mc-page-accent) 14%, transparent);
+  color: var(--mc-page-accent);
+  white-space: nowrap;
+}
+
+.mc-rank-card[data-state='offline'] .mc-rank-count {
+  background: rgba(229, 72, 77, 0.14);
+  color: #e5484d;
+}
+
+.mc-rank-more {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--vp-c-text-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.mc-rank-more:hover {
+  color: var(--mc-page-accent);
+}
+
+.mc-rank-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mc-rank-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+
+.mc-rank-sec-meta {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--vp-c-text-3);
+}
+
+.mc-rank-empty {
+  font-size: 11.5px;
+  color: var(--vp-c-text-3);
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--vp-c-text-1) 4%, transparent);
+  text-align: center;
+}
+
+.mc-rank-empty.is-offline {
+  color: #e5484d;
+  background: rgba(229, 72, 77, 0.08);
+}
+
+.mc-rank-online-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mc-rank-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 7px 3px 4px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: color-mix(in srgb, #34c759 11%, var(--vp-c-bg-soft));
+  border: 1px solid color-mix(in srgb, #34c759 28%, transparent);
+  color: var(--vp-c-text-1);
+}
+
+.mc-rank-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 145px;
+}
+
+.mc-rank-divider {
+  height: 1px;
+  margin: 10px 0;
+  background: var(--mc-glass-hairline);
+}
+
+.mc-rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 0;
+  font-size: 12px;
+}
+
+.mc-rank-row {
+  transition: background-color 0.14s ease;
+}
+
+.mc-rank-row:hover {
+  background: color-mix(in srgb, var(--mc-page-accent) 10%, transparent);
+}
+
+.mc-rank-row td {
+  padding: 4px 2px;
+  border: none;
+  vertical-align: middle;
+}
+
+.mc-rank-row td:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.mc-rank-row td:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.mc-rank-col-no {
+  width: 18px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--vp-c-text-3);
+}
+
+.mc-rank-col-no[data-rank='1'] { color: #d9971e; }
+.mc-rank-col-no[data-rank='2'] { color: #8c99aa; }
+.mc-rank-col-no[data-rank='3'] { color: #c47a44; }
+.dark .mc-rank-col-no[data-rank='1'] { color: #f2be4a; }
+.dark .mc-rank-col-no[data-rank='2'] { color: #b7c2d0; }
+.dark .mc-rank-col-no[data-rank='3'] { color: #df965f; }
+
+.mc-rank-col-player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mc-rank-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--vp-c-text-1) 8%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.mc-rank-avatar-wrap.is-sm {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.mc-rank-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  display: block;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.mc-rank-avatar-fallback {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--vp-c-text-2);
+  line-height: 1;
+}
+
+.mc-rank-avatar-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34c759;
+  box-shadow: 0 0 0 1.5px var(--vp-c-bg-soft);
+}
+
+.mc-rank-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+}
+
+.mc-rank-row.is-online .mc-rank-name {
+  font-weight: 600;
+}
+
+.mc-rank-col-time {
+  width: 56px;
+  text-align: right;
+  padding-right: 4px !important;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--vp-c-text-2);
+  white-space: nowrap;
+}
+
+.mc-rank-toggle {
+  margin-top: 2px;
+  padding: 4px 6px;
+  border: 1px dashed var(--mc-glass-hairline);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--vp-c-text-2);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.mc-rank-toggle:hover {
+  color: var(--mc-page-accent);
+  border-color: color-mix(in srgb, var(--mc-page-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--mc-page-accent) 7%, transparent);
+}
+
 /* ── 17. 移动端与降级收尾（必须置于文件最末尾） ────────────────────────── */
 @media (max-width: 640px) {
   .vp-doc table {
@@ -1307,7 +1615,8 @@ body::before {
   .mc-slot,
   .vp-doc a.mc-card .mc-icon,
   .vp-doc details.mc-section > summary .mc-icon,
-  .mc-hero-dot {
+  .mc-hero-dot,
+  .mc-rank-dot {
     transition: none !important;
     animation: none !important;
   }
