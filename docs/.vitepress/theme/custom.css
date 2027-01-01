@@ -810,23 +810,86 @@ details > *:not(summary):last-child {
     transform: translateX(6px);
   }
 
-  .VPSidebar .VPSidebarItem.is-link:has(> .item:hover) + .VPSidebarItem.is-link > .item,
-  .VPSidebar .VPSidebarItem.is-link:has(+ .VPSidebarItem.is-link > .item:hover) > .item {
+  /* 同级相邻联动：仅在无展开子项时跨 DOM 兄弟传递，避免「特殊功能」展开时隔空联动「常用指令」 */
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(> .item:hover)
+    + .VPSidebarItem.is-link
+    > .item,
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(
+      + .VPSidebarItem.is-link > .item:hover
+    )
+    > .item {
     transform: translateX(3px);
   }
 
-  .VPSidebar .VPSidebarItem.is-link:has(> .item:hover) + .VPSidebarItem.is-link > .item .text,
-  .VPSidebar .VPSidebarItem.is-link:has(+ .VPSidebarItem.is-link > .item:hover) > .item .text {
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(> .item:hover)
+    + .VPSidebarItem.is-link
+    > .item
+    .text,
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(
+      + .VPSidebarItem.is-link > .item:hover
+    )
+    > .item
+    .text {
     color: var(--vp-c-text-1);
   }
 
   .VPSidebar
-    .VPSidebarItem.is-link:has(> .item:hover)
-    + .VPSidebarItem.is-link
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(> .item:hover)
+    + .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed)
     + .VPSidebarItem.is-link
     > .item,
   .VPSidebar
-    .VPSidebarItem.is-link:has(+ .VPSidebarItem.is-link + .VPSidebarItem.is-link > .item:hover)
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(
+      + .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed)
+        + .VPSidebarItem.is-link
+        > .item:hover
+    )
+    > .item {
+    transform: translateX(1px);
+  }
+
+  /* 展开态折叠父项 ↔ 子项视觉相邻联动（如「特殊功能」↔「Mod 功能 / 数据包功能」） */
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(> .item:hover)
+    > .items
+    > .VPSidebarItem.is-link:first-child
+    > .item,
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(
+      > .items > .VPSidebarItem.is-link:first-child > .item:hover
+    )
+    > .item {
+    transform: translateX(3px);
+  }
+
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(> .item:hover)
+    > .items
+    > .VPSidebarItem.is-link:first-child
+    > .item
+    .text,
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(
+      > .items > .VPSidebarItem.is-link:first-child > .item:hover
+    )
+    > .item
+    .text {
+    color: var(--vp-c-text-1);
+  }
+
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(> .item:hover)
+    > .items
+    > .VPSidebarItem.is-link:nth-child(2)
+    > .item,
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(
+      > .items > .VPSidebarItem.is-link:nth-child(2) > .item:hover
+    )
     > .item {
     transform: translateX(1px);
   }
