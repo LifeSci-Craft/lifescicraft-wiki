@@ -13,6 +13,7 @@ export default defineConfig({
 
   head: [
     ['link', { rel: 'icon', href: '/icons/item__knowledge_book.png' }],
+    ['link', { rel: 'preload', href: '/fonts/fusion-pixel-12px-title.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }],
     ['meta', { name: 'theme-color', content: '#2f6f4f' }],
     // 站点公开可见，但不希望被搜索引擎收录
     ['meta', { name: 'robots', content: 'noindex, nofollow' }],
@@ -97,6 +98,11 @@ export default defineConfig({
     lightModeSwitchTitle: '切换到浅色模式',
     darkModeSwitchTitle: '切换到深色模式',
     lastUpdated: { text: '最后更新于' },
+
+    footer: {
+      message: 'LifeSci-Craft 邀请制原版生存社区 · 信息有误请联系管理组修订',
+      copyright: '非 Minecraft 官方产品，未经 Mojang 或 Microsoft 认可或与其相关联。',
+    },
 
     search: {
       provider: 'local',

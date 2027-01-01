@@ -1,0 +1,1348 @@
+/* ── LifeSci-Craft Wiki 界面增强（P0 + P1 + P2 本地预览版） ──────────────── */
+
+/* 0. 像素标题字体：Fusion Pixel 12px Proportional 子集（仅标题，约 5.6 KB，OFL 授权） */
+@font-face {
+  font-family: 'FusionPixelTitle';
+  src: url('/fonts/fusion-pixel-12px-title.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── 1. 氛围背景与视觉 Token ────────────────────────────────────────────── */
+:root {
+  --mc-ambient: url('/covers/ambient/0_home__26.3WildernessBound.webp');
+  --mc-ambient-veil: rgba(247, 249, 248, 0.74);
+  --mc-ambient-sat: 1.18;
+
+  /* 玻璃与半透明表面 */
+  --mc-glass: rgba(255, 255, 255, 0.64);
+  --mc-glass-strong: rgba(255, 255, 255, 0.76);
+  --mc-glass-edge: rgba(255, 255, 255, 0.62);
+  --mc-glass-hairline: rgba(15, 28, 22, 0.08);
+  --mc-surface: color-mix(in srgb, var(--vp-c-bg-soft) 72%, transparent);
+  --mc-surface-strong: color-mix(in srgb, var(--vp-c-bg-soft) 84%, transparent);
+  --mc-shadow-card:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 1px 2px rgba(15, 23, 19, 0.05),
+    0 6px 20px -14px rgba(15, 23, 19, 0.18);
+
+  /* 分区群系色默认值（由 html[data-section] 动态覆盖） */
+  --mc-page-accent: var(--vp-c-brand-1);
+  --mc-page-accent-soft: color-mix(in srgb, var(--mc-page-accent) 14%, transparent);
+
+  /* 覆盖 VitePress 导航/侧边栏底色变量 */
+  --vp-nav-bg-color: var(--mc-glass-strong);
+  --vp-sidebar-bg-color: var(--mc-glass);
+  --vp-local-nav-bg-color: var(--mc-glass-strong);
+
+  /* 经验条进度（0–1） */
+  --mc-xp: 0;
+}
+
+.dark {
+  --mc-ambient-veil: rgba(18, 20, 23, 0.70);
+  --mc-ambient-sat: 1.12;
+  --mc-glass: rgba(22, 24, 28, 0.56);
+  --mc-glass-strong: rgba(22, 24, 28, 0.68);
+  --mc-glass-edge: rgba(255, 255, 255, 0.08);
+  --mc-glass-hairline: rgba(255, 255, 255, 0.07);
+  --mc-surface: color-mix(in srgb, var(--vp-c-bg-soft) 74%, transparent);
+  --mc-surface-strong: color-mix(in srgb, var(--vp-c-bg-soft) 86%, transparent);
+  --mc-shadow-card:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 10px 26px -14px rgba(0, 0, 0, 0.55);
+}
+
+/* 对高饱和度封面（FAQ / 客户端更新等）微降饱和并略加遮罩，避免偏色抢戏 */
+html[data-ambient-tone='vivid'] {
+  --mc-ambient-veil: rgba(247, 249, 248, 0.80);
+  --mc-ambient-sat: 0.92;
+}
+html.dark[data-ambient-tone='vivid'] {
+  --mc-ambient-veil: rgba(18, 20, 23, 0.77);
+  --mc-ambient-sat: 0.88;
+}
+
+/* 分区「群系色」映射：同步作用于侧边栏高亮、提示条左侧色条、H2 色条 */
+html[data-section='home']      { --mc-page-accent: #2f8f5b; }
+html[data-section='newbie']    { --mc-page-accent: #4c9a2a; }
+html[data-section='rules']     { --mc-page-accent: #9e6b3b; }
+html[data-section='features']  { --mc-page-accent: #c49218; }
+html[data-section='mods']      { --mc-page-accent: #68809c; }
+html[data-section='datapacks'] { --mc-page-accent: #a66f38; }
+html[data-section='mcdr']      { --mc-page-accent: #b87333; }
+html[data-section='commands']  { --mc-page-accent: #c94436; }
+html[data-section='faq']       { --mc-page-accent: #2884ba; }
+html[data-section='updates']   { --mc-page-accent: #865bc4; }
+html[data-section='links']     { --mc-page-accent: #229384; }
+
+html.dark[data-section='home']      { --mc-page-accent: #5cc98a; }
+html.dark[data-section='newbie']    { --mc-page-accent: #73c950; }
+html.dark[data-section='rules']     { --mc-page-accent: #cf965d; }
+html.dark[data-section='features']  { --mc-page-accent: #ecc24c; }
+html.dark[data-section='mods']      { --mc-page-accent: #9ab2cc; }
+html.dark[data-section='datapacks'] { --mc-page-accent: #d49a62; }
+html.dark[data-section='mcdr']      { --mc-page-accent: #e09c5c; }
+html.dark[data-section='commands']  { --mc-page-accent: #ef6f62; }
+html.dark[data-section='faq']       { --mc-page-accent: #62b6e8; }
+html.dark[data-section='updates']   { --mc-page-accent: #b691ec; }
+html.dark[data-section='links']     { --mc-page-accent: #4fd1c0; }
+
+/* 固定氛围背景层：预模糊 160px 小图（每张 <1KB），零实时 blur 开销 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -40px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mc-ambient-veil), var(--mc-ambient-veil)),
+    var(--mc-ambient) center / cover no-repeat;
+  filter: saturate(var(--mc-ambient-sat));
+  transition: background-image 0.45s ease;
+}
+
+/* ── 2. 浮层真毛玻璃（仅导航栏、侧边栏、弹层） ──────────────────────────── */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .VPSidebar,
+  .VPLocalNav,
+  .VPNavScreen,
+  .VPNavBar .content-body,
+  .VPNavBar:not(.has-sidebar):not(.home.top) {
+    -webkit-backdrop-filter: blur(18px) saturate(1.55);
+    backdrop-filter: blur(18px) saturate(1.55);
+  }
+
+  .VPNavBar:not(.has-sidebar) {
+    background-color: var(--vp-nav-bg-color);
+  }
+
+  /* 桌面端有侧边栏时：导航栏右侧 32px 内边距在 .content 上，避免出现实色接缝 */
+  @media (min-width: 960px) {
+    .VPNavBar.has-sidebar:not(.home.top) .content {
+      background-color: var(--vp-nav-bg-color);
+      -webkit-backdrop-filter: blur(18px) saturate(1.55);
+      backdrop-filter: blur(18px) saturate(1.55);
+    }
+
+    .VPNavBar.has-sidebar:not(.home.top) .content-body {
+      background-color: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .VPNavBar.has-sidebar .title {
+      background-color: transparent;
+    }
+  }
+
+  /* 搜索弹窗 & 截图灯箱玻璃化 */
+  .VPLocalSearchBox .backdrop {
+    -webkit-backdrop-filter: blur(12px) saturate(1.25);
+    backdrop-filter: blur(12px) saturate(1.25);
+    background: rgba(12, 16, 14, 0.46) !important;
+  }
+
+  .VPLocalSearchBox .shell {
+    background: color-mix(in srgb, var(--vp-c-bg-soft) 84%, transparent) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+    border: 1px solid var(--mc-glass-edge);
+    box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.42);
+  }
+
+  .mc-lightbox {
+    background: rgba(8, 12, 10, 0.74);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+  }
+}
+
+.VPSidebar {
+  border-right: 1px solid var(--mc-glass-hairline);
+}
+
+.VPNavBar .divider-line {
+  background-color: var(--mc-glass-hairline) !important;
+}
+
+/* 隐藏右侧目录底部实色渐变幕布，避免在氛围背景上露出一块色块 */
+.VPDoc .aside-curtain {
+  display: none;
+}
+
+/* 侧边栏当前激活项同步使用分区群系色（匹配 VitePress level-N 选择器权重） */
+.VPSidebar .VPSidebarItem.level-0.is-active > .item .link > .text,
+.VPSidebar .VPSidebarItem.level-1.is-active > .item .link > .text,
+.VPSidebar .VPSidebarItem.level-2.is-active > .item .link > .text,
+.VPSidebar .VPSidebarItem.level-3.is-active > .item .link > .text,
+.VPSidebar .VPSidebarItem.level-1.is-active > .item > .link:hover > .text,
+.VPSidebar .VPSidebarItem.level-2.is-active > .item > .link:hover > .text {
+  color: var(--mc-page-accent);
+  font-weight: 600;
+}
+
+.VPSidebar .VPSidebarItem.level-0.is-active > .item > .indicator,
+.VPSidebar .VPSidebarItem.level-1.is-active > .item > .indicator,
+.VPSidebar .VPSidebarItem.level-2.is-active > .item > .indicator,
+.VPSidebar .VPSidebarItem.level-3.is-active > .item > .indicator {
+  background-color: var(--mc-page-accent);
+}
+
+/* 顶部导航当前页与悬停色同步群系色 */
+.VPNavBarMenuLink.active,
+.VPNavBarMenuLink:hover {
+  color: var(--mc-page-accent);
+}
+
+/* 无侧边栏页面（如 404）标题右侧留白，避免紧贴搜索框 */
+.VPNavBar:not(.has-sidebar) .VPNavBarTitle .title {
+  padding-right: 16px;
+}
+
+/* 右侧目录当前激活项也同步群系色 */
+.outline-marker {
+  background-color: var(--mc-page-accent);
+}
+
+.VPDocAsideOutline .outline-link.active,
+.VPDocAsideOutline .outline-link:hover {
+  color: var(--mc-page-accent);
+}
+
+/* ── 3. 正文伪玻璃（半透明 + 内高光，不开实时 blur 防掉帧与文字发糊） ────── */
+.mc-head,
+.mc-note,
+.vp-doc details.mc-section,
+.vp-doc details.version,
+.vp-doc a.mc-card,
+.mc-kpi-card,
+.mc-expand-btn {
+  background: var(--mc-surface);
+}
+
+.mc-head,
+.mc-note,
+.vp-doc details.mc-section,
+.vp-doc details.version,
+.vp-doc a.mc-card,
+.mc-kpi-card {
+  box-shadow: var(--mc-shadow-card);
+  border-color: var(--mc-glass-hairline);
+}
+
+.mc-note {
+  border-left: 3px solid var(--mc-page-accent);
+}
+
+.vp-doc details.mc-section[open] {
+  background: var(--mc-surface-strong);
+}
+
+.vp-doc details.version {
+  border-left: 3px solid var(--mc-page-accent);
+}
+
+.vp-doc details.version[open] > summary {
+  color: var(--mc-page-accent);
+}
+
+.mc-hero {
+  box-shadow:
+    0 1px 0 var(--mc-glass-edge) inset,
+    0 16px 38px -16px rgba(0, 0, 0, 0.48);
+  border-color: var(--mc-glass-hairline);
+}
+
+/* ── 4. 物品栏格子图标底座（致敬 MC 背包格内凹斜面） + 不死图腾翻转特效 ─── */
+
+/*
+ * JS 在水合后会将 .mc-card / details.mc-section / .mc-head / .mc-kpi-card 中的图标
+ * 包裹在 <span class="mc-slot"> 中，确保悬停时「灰色格子保持不动，里面的物品做 3D 图腾翻转」。
+ * 尚未包裹时（SSR 首帧）仍回退到直接给 img 上边框与底色，避免布局抖动。
+ */
+.mc-slot,
+.vp-doc a.mc-card > .mc-icon,
+.vp-doc details.mc-section > summary > .mc-t > .mc-icon,
+.mc-head > .mc-icon,
+.mc-kpi-head > .mc-kpi-icon,
+.mc-404-slot .mc-icon {
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 4px;
+  background: #8b8b8b;
+  box-shadow:
+    inset 2px 2px 0 #373737,
+    inset -2px -2px 0 #ffffff;
+  transition: background-color 0.18s ease, box-shadow 0.22s ease;
+}
+
+.dark .mc-slot,
+.dark .vp-doc a.mc-card > .mc-icon,
+.dark .vp-doc details.mc-section > summary > .mc-t > .mc-icon,
+.dark .mc-head > .mc-icon,
+.dark .mc-kpi-head > .mc-kpi-icon,
+.dark .mc-404-slot .mc-icon {
+  background: #3a3d42;
+  box-shadow:
+    inset 2px 2px 0 #181a1d,
+    inset -2px -2px 0 #5b6068;
+}
+
+.mc-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  position: relative;
+  overflow: visible;
+  perspective: 320px;
+}
+
+.mc-slot > .mc-icon,
+.mc-slot > .mc-kpi-icon {
+  display: block;
+  position: relative;
+  z-index: 2;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform;
+}
+
+.vp-doc a.mc-card .mc-slot {
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+}
+
+.vp-doc a.mc-card .mc-icon {
+  width: 26px;
+  height: 26px;
+  margin-top: 0;
+}
+
+.vp-doc details.mc-section > summary .mc-slot,
+.mc-head .mc-slot {
+  width: 20px;
+  height: 20px;
+}
+
+.vp-doc details.mc-section > summary .mc-icon,
+.mc-head .mc-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.mc-kpi-head .mc-slot {
+  width: 18px;
+  height: 18px;
+}
+
+/* 图腾触发时格子外缘轻微亮起（内部图标的 360° 翻转与粒子由 Layout.vue 精确驱动） */
+@keyframes mc-slot-flash {
+  0% {
+    box-shadow:
+      inset 2px 2px 0 #373737,
+      inset -2px -2px 0 #ffffff,
+      0 0 0 0 rgba(255, 226, 89, 0);
+  }
+  28% {
+    box-shadow:
+      inset 2px 2px 0 #373737,
+      inset -2px -2px 0 #ffffff,
+      0 0 0 2px rgba(255, 234, 102, 0.72),
+      0 0 16px rgba(108, 235, 86, 0.62);
+  }
+  100% {
+    box-shadow:
+      inset 2px 2px 0 #373737,
+      inset -2px -2px 0 #ffffff,
+      0 0 0 0 rgba(255, 226, 89, 0);
+  }
+}
+
+@keyframes mc-slot-flash-dark {
+  0% {
+    box-shadow:
+      inset 2px 2px 0 #181a1d,
+      inset -2px -2px 0 #5b6068,
+      0 0 0 0 rgba(255, 226, 89, 0);
+  }
+  28% {
+    box-shadow:
+      inset 2px 2px 0 #181a1d,
+      inset -2px -2px 0 #5b6068,
+      0 0 0 2px rgba(255, 234, 102, 0.78),
+      0 0 18px rgba(108, 235, 86, 0.65);
+  }
+  100% {
+    box-shadow:
+      inset 2px 2px 0 #181a1d,
+      inset -2px -2px 0 #5b6068,
+      0 0 0 0 rgba(255, 226, 89, 0);
+  }
+}
+
+.mc-slot.is-totem-pop {
+  z-index: 25;
+  animation: mc-slot-flash 1.8s ease both;
+}
+
+.dark .mc-slot.is-totem-pop {
+  animation: mc-slot-flash-dark 1.8s ease both;
+}
+
+/* 悬停卡片/标题时让格子微提亮，同时允许图标弹出格子边框不被裁切 */
+@media (hover: hover) and (pointer: fine) {
+  .vp-doc a.mc-card:hover .mc-slot,
+  .vp-doc details.mc-section > summary:hover .mc-slot,
+  .mc-head:hover .mc-slot,
+  .mc-kpi-card:hover .mc-slot,
+  .mc-slot:hover {
+    background: #9f9f9f;
+  }
+
+  .dark .vp-doc a.mc-card:hover .mc-slot,
+  .dark .vp-doc details.mc-section > summary:hover .mc-slot,
+  .dark .mc-head:hover .mc-slot,
+  .dark .mc-kpi-card:hover .mc-slot,
+  .dark .mc-slot:hover {
+    background: #484c53;
+  }
+}
+
+/* 全局全屏特效画布：绘制原版经验球贴图粒子与图腾 glitter 粒子（不被任何容器裁切） */
+.mc-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 60;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* ── 5. 导览卡片：分区群系色 + 光斑跟随 ────────────────────────────────── */
+.vp-doc a.mc-card {
+  --mc-accent: var(--vp-c-brand-1);
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+}
+
+/* 允许图标弹出卡片边框，同时让鼠标跟随高光贴合卡片圆角 */
+.vp-doc a.mc-card::before {
+  border-radius: 10px;
+}
+
+.vp-doc a.mc-card:hover {
+  z-index: 6;
+}
+
+/* 左侧 3px 分区色条 */
+.vp-doc a.mc-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--mc-accent);
+  opacity: 0.9;
+  z-index: 2;
+}
+
+/* 鼠标跟随径向高光（P2 #15） */
+.vp-doc a.mc-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--mc-accent) 18%, transparent),
+    transparent 68%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.vp-doc a.mc-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.vp-doc a.mc-card[href*='newbie']    { --mc-accent: #5fae3b; }
+.vp-doc a.mc-card[href*='rules']     { --mc-accent: #b07a45; }
+.vp-doc a.mc-card[href*='features']  { --mc-accent: #d4a024; }
+.vp-doc a.mc-card[href*='commands']  { --mc-accent: #d64a3a; }
+.vp-doc a.mc-card[href*='faq']       { --mc-accent: #369ad1; }
+.vp-doc a.mc-card[href*='links']     { --mc-accent: #2ea897; }
+.vp-doc a.mc-card[href*='mods']      { --mc-accent: #7b91ab; }
+.vp-doc a.mc-card[href*='datapacks'] { --mc-accent: #b07a45; }
+.vp-doc a.mc-card[href*='mcdr']      { --mc-accent: #c98a4b; }
+
+@media (hover: hover) and (pointer: fine) {
+  .vp-doc a.mc-card:hover {
+    border-color: var(--mc-accent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--mc-accent) 70%, transparent),
+      0 12px 30px -12px color-mix(in srgb, var(--mc-accent) 55%, transparent);
+  }
+
+  .vp-doc a.mc-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ── 6. 标题去重降噪 + 像素大标题字体 ──────────────────────────────────── */
+.vp-doc .mc-hero-title {
+  font-family: 'FusionPixelTitle', var(--vp-font-family-base);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.45),
+    0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* 去掉 H2 顶部分割线，改成左侧群系色竖条 */
+.vp-doc h2 {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 38px;
+}
+
+.vp-doc h2::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 0.88em;
+  margin-right: 10px;
+  vertical-align: -0.09em;
+  border-radius: 2px;
+  background: var(--mc-page-accent);
+}
+
+/* 排除 .mc-head 内的真标题与 Hero 标题，避免重复竖条 */
+.vp-doc .mc-head > h2::before,
+.vp-doc .mc-hero-title::before {
+  display: none;
+}
+
+/* ── 7. 首页强化 Hero（pageClass: mc-home） ────────────────────────────── */
+.mc-home .mc-hero {
+  aspect-ratio: 16 / 7;
+  max-height: 310px;
+}
+
+.mc-home .mc-hero-overlay {
+  justify-content: flex-end;
+  padding: 24px 26px;
+  background: linear-gradient(
+    to top,
+    rgba(10, 16, 13, 0.88) 0%,
+    rgba(10, 16, 13, 0.44) 54%,
+    rgba(10, 16, 13, 0.12) 100%
+  );
+}
+
+.mc-home .mc-hero-title {
+  font-size: clamp(24px, 3.6vw, 38px);
+  line-height: 1.2;
+}
+
+.mc-home .mc-hero-sub {
+  font-size: 14.5px;
+  margin-top: 6px;
+  max-width: 520px;
+}
+
+.mc-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+  background: rgba(16, 28, 22, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-hero-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #9aa3a0;
+  box-shadow: 0 0 6px rgba(154, 163, 160, 0.55);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@keyframes mc-dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.mc-hero-pill[data-status='online'] .mc-hero-dot {
+  background: #69e287;
+  box-shadow: 0 0 8px #69e287;
+  animation: mc-dot-pulse 2.2s ease-in-out infinite;
+}
+
+.mc-hero-pill[data-status='offline'] .mc-hero-dot {
+  background: #ef5b5b;
+  box-shadow: 0 0 8px rgba(239, 91, 91, 0.85);
+}
+
+.mc-hero-pill[data-status='checking'] .mc-hero-dot {
+  background: #f0c24b;
+  box-shadow: 0 0 8px rgba(240, 194, 75, 0.75);
+  animation: mc-dot-pulse 1s ease-in-out infinite;
+}
+
+.mc-hero-pill[data-status='unconfigured'] .mc-hero-dot {
+  background: #9ca7a3;
+  box-shadow: none;
+}
+
+.mc-hero-pill {
+  cursor: help;
+}
+
+/* 封面副标题打字机光标与防跳高预留 */
+.vp-doc .mc-hero-sub {
+  min-height: 1.5em;
+}
+
+@keyframes mc-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.vp-doc .mc-hero-sub.mc-typing::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.14em;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  animation: mc-caret-blink 0.85s steps(1, end) infinite;
+}
+
+.mc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.vp-doc a.mc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.vp-doc a.mc-btn-primary {
+  background: #2f8a57;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 14px -4px rgba(47, 138, 87, 0.65);
+}
+
+.vp-doc a.mc-btn-ghost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vp-doc a.mc-btn:hover {
+    transform: translateY(-1px);
+  }
+  .vp-doc a.mc-btn-primary:hover {
+    background: #389f65;
+  }
+  .vp-doc a.mc-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+}
+
+@media (max-width: 640px) {
+  .mc-home .mc-hero {
+    aspect-ratio: 4 / 3;
+    max-height: 260px;
+  }
+
+  .mc-home .mc-hero-overlay {
+    padding: 16px;
+  }
+
+  .mc-hero-actions {
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  .vp-doc a.mc-btn {
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+}
+
+/* ── 8. 服务器概况 KPI 数据卡（P1 #10） ────────────────────────────────── */
+.mc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 22px;
+}
+
+@media (max-width: 720px) {
+  .mc-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mc-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--mc-glass-hairline);
+  min-width: 0;
+  overflow: visible;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease;
+}
+
+.mc-kpi-card:active {
+  transform: scale(0.985);
+}
+
+.mc-kpi-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mc-kpi-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.mc-kpi-label {
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+  white-space: nowrap;
+}
+
+.mc-kpi-value {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--vp-c-text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-kpi-sub {
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+  line-height: 1.35;
+}
+
+/* ── 9. MC 风提示块（P1 #11）与进度达成卡片 ───────────────────────────── */
+.vp-doc .custom-block {
+  position: relative;
+  padding: 14px 16px 14px 54px;
+  border-radius: 10px;
+  border: 1px solid var(--mc-glass-hairline);
+  background: var(--mc-surface);
+  box-shadow: var(--mc-shadow-card);
+}
+
+.vp-doc .custom-block::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background-color: #8b8b8b;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 18px 18px;
+  image-rendering: pixelated;
+  box-shadow:
+    inset 2px 2px 0 #373737,
+    inset -2px -2px 0 #ffffff;
+}
+
+.dark .vp-doc .custom-block::before {
+  background-color: #3a3d42;
+  box-shadow:
+    inset 2px 2px 0 #181a1d,
+    inset -2px -2px 0 #5b6068;
+}
+
+.vp-doc .custom-block.tip {
+  border-left: 3px solid #3fa96d;
+}
+.vp-doc .custom-block.tip::before {
+  background-image: url('/icons/block__torch.png');
+}
+
+.vp-doc .custom-block.info {
+  border-left: 3px solid #369ad1;
+}
+.vp-doc .custom-block.info::before {
+  background-image: url('/icons/item__knowledge_book.png');
+}
+
+.vp-doc .custom-block.warning {
+  border-left: 3px solid #d4a024;
+}
+.vp-doc .custom-block.warning::before {
+  background-image: url('/icons/item__bell.png');
+}
+
+.vp-doc .custom-block.danger {
+  border-left: 3px solid #d64a3a;
+}
+.vp-doc .custom-block.danger::before {
+  background-image: url('/icons/head__wither_skeleton_face.png');
+}
+
+/* 成就 / 进度达成横幅 */
+.mc-advancement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(33, 33, 33, 0.92);
+  border: 2px solid #555555;
+  box-shadow:
+    inset 0 0 0 2px #1a1a1a,
+    0 10px 24px -12px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+.mc-advancement .mc-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.mc-advancement-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffff55;
+  line-height: 1.2;
+}
+
+.mc-advancement-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+/* ── 10. 经验条式阅读进度（P1 #12） ────────────────────────────────────── */
+.mc-xp-track {
+  position: fixed;
+  top: calc(var(--vp-nav-height) - 3px);
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 35;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.dark .mc-xp-track {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mc-xp-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--mc-xp, 0));
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 18px,
+      rgba(0, 0, 0, 0.28) 18px,
+      rgba(0, 0, 0, 0.28) 20px
+    ),
+    linear-gradient(90deg, #86f94d 0%, #44cf5e 60%, #2ea652 100%);
+  box-shadow: 0 0 8px rgba(102, 232, 92, 0.55);
+  transition: transform 0.08s linear, box-shadow 0.28s ease;
+}
+
+@keyframes mc-xp-full-flash {
+  0% {
+    box-shadow: 0 0 8px rgba(102, 232, 92, 0.55);
+    filter: brightness(1);
+  }
+  35% {
+    box-shadow: 0 0 18px rgba(168, 255, 77, 0.95), 0 2px 26px rgba(68, 207, 94, 0.85);
+    filter: brightness(1.32);
+  }
+  100% {
+    box-shadow: 0 0 12px rgba(126, 245, 66, 0.72);
+    filter: brightness(1.06);
+  }
+}
+
+.mc-xp-track.is-full .mc-xp-fill {
+  animation: mc-xp-full-flash 0.9s ease both;
+}
+
+/* ── 11. 表格美化（P2 #17） ────────────────────────────────────────────── */
+.vp-doc table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--mc-glass-hairline);
+  background: var(--mc-surface);
+  box-shadow: var(--mc-shadow-card);
+  margin: 16px 0;
+}
+
+.vp-doc th {
+  background: color-mix(in srgb, var(--mc-page-accent) 10%, var(--vp-c-bg-soft));
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  text-align: left;
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: none;
+  border-bottom: 1px solid var(--mc-glass-hairline);
+  border-right: 1px solid var(--mc-glass-hairline);
+  padding: 9px 13px;
+  word-break: break-word;
+}
+
+.vp-doc th:last-child,
+.vp-doc td:last-child {
+  border-right: none;
+}
+
+.vp-doc tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.vp-doc tr:nth-child(2n) {
+  background: color-mix(in srgb, var(--vp-c-text-1) 3%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vp-doc tbody tr:hover {
+    background: color-mix(in srgb, var(--mc-page-accent) 7%, transparent);
+  }
+}
+
+/* ── 12. 页脚美化（P0 #8） ─────────────────────────────────────────────── */
+.VPFooter {
+  background: var(--mc-glass) !important;
+  border-top: 1px solid var(--mc-glass-hairline) !important;
+  padding: 24px 20px !important;
+}
+
+.VPFooter .message,
+.VPFooter .copyright {
+  font-size: 12.5px !important;
+  line-height: 1.65 !important;
+  color: var(--vp-c-text-2) !important;
+}
+
+/* ── 13. 自定义 404 页面（P2 #16） ─────────────────────────────────────── */
+.mc-404 {
+  min-height: calc(100vh - var(--vp-nav-height) - 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.mc-404-card {
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  padding: 36px 28px;
+  border-radius: 16px;
+  background: var(--mc-surface-strong);
+  border: 1px solid var(--mc-glass-hairline);
+  box-shadow: var(--mc-shadow-card);
+}
+
+.mc-404-slot {
+  display: inline-flex;
+  margin-bottom: 16px;
+}
+
+.mc-404-slot .mc-icon {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.mc-404-code {
+  font-family: 'FusionPixelTitle', var(--vp-font-family-mono);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--vp-c-brand-1);
+  letter-spacing: 0.08em;
+}
+
+.mc-404-title {
+  font-family: 'FusionPixelTitle', var(--vp-font-family-base);
+  font-size: 22px;
+  font-weight: 400;
+  margin: 12px 0 8px;
+  color: var(--vp-c-text-1);
+}
+
+.mc-404-desc {
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+}
+
+.mc-404-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mc-404-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--mc-glass-hairline);
+  background: var(--mc-surface);
+  color: var(--vp-c-text-1);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.mc-404-btn.primary {
+  background: var(--vp-c-brand-1);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.dark .mc-404-btn.primary {
+  color: #0e1e15;
+}
+
+.mc-404-btn:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+/* ── 14. 日夜切换圆形扩散（View Transitions，P1 #13） ──────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root),
+.dark::view-transition-new(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root),
+.dark::view-transition-old(root) {
+  z-index: 9999;
+}
+
+/* ── 15. 侧边栏拨轮升级：「文件从文件夹抽出」放大聚焦 + 邻项淡化 ───────── */
+@media (hover: hover) and (pointer: fine) {
+  .VPSidebar .VPSidebarItem.is-link > .item {
+    position: relative;
+    border-radius: 7px;
+    padding: 0 8px;
+    margin: 0 -8px;
+    transform-origin: left center;
+    transition:
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      background-color 0.18s ease,
+      box-shadow 0.2s ease;
+  }
+
+  /* 只要指针停在侧边栏任一链接项上，其余条目轻微淡化，突出当前抽出项 */
+  .VPSidebar .nav:has(.VPSidebarItem.is-link > .item:hover)
+    .VPSidebarItem.is-link
+    > .item:not(:hover) {
+    opacity: 0.42;
+  }
+
+  /* 紧邻 ±1 项保留较高辨识度与轻微跟随右移 */
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(> .item:hover)
+    + .VPSidebarItem.is-link
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(
+      + .VPSidebarItem.is-link > .item:hover
+    )
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(> .item:hover)
+    > .items
+    > .VPSidebarItem.is-link:first-child
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(
+      > .items > .VPSidebarItem.is-link:first-child > .item:hover
+    )
+    > .item:not(:hover) {
+    opacity: 0.72;
+    transform: translateX(4px);
+  }
+
+  /* ±2 项轻微过渡 */
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(> .item:hover)
+    + .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed)
+    + .VPSidebarItem.is-link
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(
+      + .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed)
+        + .VPSidebarItem.is-link
+        > .item:hover
+    )
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(> .item:hover)
+    > .items
+    > .VPSidebarItem.is-link:nth-child(2)
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(
+      > .items > .VPSidebarItem.is-link:nth-child(2) > .item:hover
+    )
+    > .item:not(:hover) {
+    opacity: 0.56;
+    transform: translateX(2px);
+  }
+
+  /* 当前悬停项：向右抽出 + 放大 + 文件夹页签底色与微投影 */
+  .VPSidebar .VPSidebarItem.is-link > .item:hover {
+    opacity: 1;
+    z-index: 4;
+    transform: translateX(10px) scale(1.06);
+    background: color-mix(in srgb, var(--mc-page-accent) 12%, var(--vp-c-bg-soft));
+    box-shadow:
+      inset 3px 0 0 var(--mc-page-accent),
+      0 6px 18px -10px rgba(0, 0, 0, 0.42);
+  }
+
+  .VPSidebar .VPSidebarItem.is-link > .item:hover .text {
+    color: var(--vp-c-text-1);
+    font-weight: 600;
+  }
+}
+
+/* ── 16. 一排独立活塞逐格推页转场舞台 ─────────────────────────────────── */
+.mc-piston-stage {
+  position: fixed;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mc-piston-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+}
+
+.mc-piston-strip {
+  position: absolute;
+  inset: 0;
+  background: var(--vp-c-bg);
+  overflow: hidden;
+  border-left: 2px solid rgba(78, 59, 34, 0.65);
+  box-shadow: -8px 0 22px rgba(0, 0, 0, 0.34);
+  will-change: transform;
+}
+
+.mc-piston-strip-inner {
+  will-change: transform;
+}
+
+.mc-piston-unit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: stretch;
+  z-index: 5;
+  will-change: transform;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.35);
+}
+
+.mc-rs-cell,
+.mc-piston-body-cell {
+  flex: none;
+  overflow: hidden;
+}
+
+.mc-rs-cell {
+  transition: filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.mc-rs-cell.is-active {
+  filter: brightness(1.26);
+  box-shadow: 0 0 18px rgba(255, 58, 42, 0.9);
+  z-index: 2;
+}
+
+.mc-rs-cell img,
+.mc-piston-body-cell img,
+.mc-piston-head-cell img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.mc-piston-rod {
+  position: absolute;
+  top: 50%;
+  width: 0;
+  z-index: 4;
+  transform: translateY(-50%);
+  background-image: url('/icons/piston/piston_shaft.png');
+  background-position: left center;
+  background-repeat: repeat-x;
+  image-rendering: pixelated;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.mc-piston-head-cell {
+  position: absolute;
+  top: 0;
+  z-index: 6;
+  will-change: transform;
+  box-shadow: 3px 0 10px rgba(0, 0, 0, 0.42);
+}
+
+.mc-piston-spark {
+  position: absolute;
+  z-index: 8;
+  background: #ff4a3d;
+  box-shadow: 0 0 8px #ff2e1f;
+  pointer-events: none;
+}
+
+/* ── 17. 移动端与降级收尾（必须置于文件最末尾） ────────────────────────── */
+@media (max-width: 640px) {
+  .vp-doc table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .mc-xp-fill,
+  .vp-doc a.mc-card::before,
+  .vp-doc a.mc-btn,
+  .mc-slot,
+  .vp-doc a.mc-card .mc-icon,
+  .vp-doc details.mc-section > summary .mc-icon,
+  .mc-hero-dot {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .vp-doc a.mc-card:hover .mc-slot > .mc-icon,
+  .vp-doc details.mc-section > summary:hover .mc-slot > .mc-icon,
+  .mc-head:hover .mc-slot > .mc-icon,
+  .mc-kpi-card:hover .mc-slot > .mc-kpi-icon,
+  .mc-slot:hover > .mc-icon,
+  .mc-slot:hover > .mc-kpi-icon,
+  .vp-doc a.mc-card:hover .mc-slot,
+  .vp-doc details.mc-section > summary:hover .mc-slot,
+  .mc-head:hover .mc-slot,
+  .mc-kpi-card:hover .mc-slot,
+  .mc-slot:hover,
+  .mc-hero-sub.mc-typing::after {
+    animation: none !important;
+  }
+
+  .vp-doc a.mc-btn:hover {
+    transform: none !important;
+  }
+
+  .VPSidebar .VPSidebarItem.is-link > .item,
+  .VPSidebar .nav:has(.VPSidebarItem.is-link > .item:hover)
+    .VPSidebarItem.is-link
+    > .item:not(:hover) {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .mc-xp-canvas,
+  .mc-fx-canvas,
+  .mc-piston-stage {
+    display: none !important;
+  }
+}
