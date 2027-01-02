@@ -773,11 +773,7 @@ function switchTrack(nextIndex: number, autoStart: boolean): void {
   }
 }
 
-export function prevTrack(): void {
-  switchTrack(trackIndex.value - 1, true)
-}
-
-export function nextTrack(autoStart = true): void {
+function nextTrack(autoStart = true): void {
   switchTrack(trackIndex.value + 1, autoStart)
 }
 

@@ -3,8 +3,11 @@ import DefaultTheme from 'vitepress/theme'
 import Layout from './Layout.vue'
 import McExpandAll from './McExpandAll.vue'
 import { triggerPistonTransition } from './pistonTransition'
-import './custom.css'
-import './enhance.css'
+import './styles/tokens-and-shell.css'
+import './styles/doc-content.css'
+import './styles/piston-and-rank.css'
+import './styles/navbar-controls.css'
+import './styles/responsive-and-motion.css'
 
 export default {
   extends: DefaultTheme,

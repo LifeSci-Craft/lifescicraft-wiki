@@ -170,14 +170,13 @@ These background systems keep the server running smoothly — you rarely notice 
 
 <div class="meta-list">
 
-- **Maintainer**: Pau1AM
+- **Maintainer**: Pau1am
 - **AI Agent Assisted**: WorkBuddy (DeepSeek-V4 Flash)
-- **Last Major Review**: October 3, 2026
-- Maintained openly for server members and continuously updated
+- Maintained openly for server members and continuously updated (see page footer for last updated time)
 - Contact staff anytime if you spot outdated or inaccurate info
 
 </div>
 
-<img src="/logo.png" alt="LifeSci-Craft Server Logo" class="mc-logo" width="512" height="512" loading="lazy" decoding="async" />
+<img src="/logo.webp" alt="LifeSci-Craft Server Logo" class="mc-logo" width="512" height="512" loading="lazy" decoding="async" />
 
 </details>
