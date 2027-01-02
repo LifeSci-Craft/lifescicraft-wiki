@@ -8,7 +8,10 @@ const openCount = ref(0)
 
 const getDetails = (): HTMLDetailsElement[] => {
   if (typeof document === 'undefined') return []
-  return Array.from(document.querySelectorAll<HTMLDetailsElement>('.vp-doc details'))
+  // 严格限定在唯一主内容区 #VPContent 内，避免统计到活塞切页转场克隆的旧页面 <details>
+  const vpContent = document.getElementById('VPContent')
+  if (!vpContent) return []
+  return Array.from(vpContent.querySelectorAll<HTMLDetailsElement>('.vp-doc details'))
 }
 
 const syncCounts = () => {
