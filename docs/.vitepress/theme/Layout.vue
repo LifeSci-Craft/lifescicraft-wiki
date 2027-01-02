@@ -20,11 +20,19 @@ import { useData, useRouter } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { fetchServerStatus, SERVER_STATUS_CONFIG } from './serverStatus'
+import { installMcClickSound } from './mcSound'
 import RankAsideCard from './RankAsideCard.vue'
+import NavMusicPlayer from './NavMusicPlayer.vue'
+import NavMuteSwitch from './NavMuteSwitch.vue'
+import JukeboxChestModal from './JukeboxChestModal.vue'
 
 const { Layout } = DefaultTheme
 const { route } = useRouter()
 const { isDark, frontmatter } = useData()
+
+/* 始终指向唯一真实正文容器，避免命中活塞转场浮层里的旧页面克隆 */
+const getDocRoot = () =>
+  (typeof document !== 'undefined' ? document.getElementById('VPContent') : null) || document
 
 /* ── ⑭ 窄屏（<1280px）首页底部内联展示在线动态卡片，避免与右侧栏双挂载重复请求 ── */
 const isNarrow = ref(false)
@@ -64,13 +72,14 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }) => {
     await nextTick()
   }).ready
 
+  // 浅→深与深→浅统一让 new(root) 从点击处向外扩散，避免冻结的 old(root) 盖住红石灯开关 380ms 导致滑块瞬间跳变
   document.documentElement.animate(
-    { clipPath: isDark.value ? clipPath.reverse() : clipPath },
+    { clipPath },
     {
       duration: 380,
       easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       fill: 'forwards',
-      pseudoElement: `::view-transition-${isDark.value ? 'old' : 'new'}(root)`,
+      pseudoElement: '::view-transition-new(root)',
     },
   )
 })
@@ -172,7 +181,7 @@ const syncAmbient = () => {
   const root = document.documentElement
   root.dataset.section = resolveSection(route.path)
 
-  const cover = document.querySelector('.mc-hero .hero-cover')
+  const cover = getDocRoot().querySelector('.mc-hero .hero-cover')
   const src = cover?.getAttribute('src') || ''
   const m = src.match(/\/covers\/([^/]+\.webp)$/)
   if (m) {
@@ -382,7 +391,7 @@ const totemAnims = new WeakMap()
 
 const wrapInventoryIcons = () => {
   if (typeof document === 'undefined') return
-  document.querySelectorAll(SLOT_ICON_SELECTOR).forEach((img) => {
+  getDocRoot().querySelectorAll(SLOT_ICON_SELECTOR).forEach((img) => {
     if (!(img instanceof HTMLImageElement)) return
     if (img.parentElement?.classList.contains('mc-slot')) return
     const slot = document.createElement('span')
@@ -517,7 +526,7 @@ const stopTypewriter = (restore = false) => {
 const startTypewriter = () => {
   stopTypewriter(true)
   if (typeof document === 'undefined') return
-  const el = document.querySelector('.vp-doc .mc-hero-sub')
+  const el = getDocRoot().querySelector('.vp-doc .mc-hero-sub')
   if (!(el instanceof HTMLElement)) return
 
   const fullText = (el.dataset.fullText || el.textContent || '').trim()
@@ -571,7 +580,7 @@ let statusTimer = null
 
 const applyServerStatus = (result) => {
   if (typeof document === 'undefined') return
-  const pill = document.querySelector('.vp-doc .mc-hero-pill')
+  const pill = getDocRoot().querySelector('.vp-doc .mc-hero-pill')
   if (!(pill instanceof HTMLElement)) return
   pill.dataset.status = result.state
   pill.setAttribute('title', result.tooltip)
@@ -579,7 +588,7 @@ const applyServerStatus = (result) => {
 }
 
 const refreshServerStatus = async () => {
-  const pill = document.querySelector('.vp-doc .mc-hero-pill')
+  const pill = getDocRoot().querySelector('.vp-doc .mc-hero-pill')
   if (!(pill instanceof HTMLElement)) return
   if (SERVER_STATUS_CONFIG.endpoint) {
     pill.dataset.status = 'checking'
@@ -593,7 +602,7 @@ const setupStatusPolling = () => {
     clearInterval(statusTimer)
     statusTimer = null
   }
-  if (!document.querySelector('.vp-doc .mc-hero-pill')) return
+  if (!getDocRoot().querySelector('.vp-doc .mc-hero-pill')) return
   refreshServerStatus()
   if (SERVER_STATUS_CONFIG.endpoint) {
     statusTimer = setInterval(refreshServerStatus, SERVER_STATUS_CONFIG.refreshMs)
@@ -848,7 +857,10 @@ const onDocClick = (event) => {
   safetyTimer = setTimeout(finish, 340)
 }
 
+let cleanupClickSound = null
+
 onMounted(() => {
+  cleanupClickSound = installMcClickSound()
   narrowMql = window.matchMedia('(max-width: 1279px)')
   syncNarrow()
   narrowMql.addEventListener?.('change', syncNarrow)
@@ -872,6 +884,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  cleanupClickSound?.()
+  cleanupClickSound = null
   narrowMql?.removeEventListener?.('change', syncNarrow)
   narrowMql = null
   cancelPageEnter()
@@ -907,6 +921,16 @@ onUnmounted(() => {
     <template #layout-top>
       <div class="mc-xp-track" :class="{ 'is-full': xpFull }" aria-hidden="true">
         <div class="mc-xp-fill"></div>
+      </div>
+    </template>
+    <template #nav-bar-content-after>
+      <NavMusicPlayer variant="nav" />
+      <NavMuteSwitch variant="nav" />
+    </template>
+    <template #nav-screen-content-after>
+      <div class="mc-screen-audio-group">
+        <NavMusicPlayer variant="screen" />
+        <NavMuteSwitch variant="screen" />
       </div>
     </template>
     <template #aside-outline-after>
@@ -947,6 +971,7 @@ onUnmounted(() => {
       </div>
     </template>
   </Layout>
+  <JukeboxChestModal />
   <Teleport to="body">
     <canvas ref="fxCanvas" class="mc-fx-canvas" aria-hidden="true"></canvas>
     <div

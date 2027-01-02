@@ -1097,13 +1097,12 @@ body::before {
   mix-blend-mode: normal;
 }
 
-::view-transition-old(root),
-.dark::view-transition-new(root) {
+/* 浅→深与深→浅均由 new(root) 在上层扩散，确保红石灯开关实时滑动不卡顿 */
+::view-transition-old(root) {
   z-index: 1;
 }
 
-::view-transition-new(root),
-.dark::view-transition-old(root) {
+::view-transition-new(root) {
   z-index: 9999;
 }
 
@@ -1613,6 +1612,1378 @@ body::before {
   max-width: none;
 }
 
+/* ── 16.5 右上角主题切换按钮：MC 红石灯开关（浅色亮灯 / 深色熄灯） ──────── */
+html button.VPSwitch.VPSwitchAppearance {
+  width: 46px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(180, 128, 44, 0.45);
+  background: linear-gradient(90deg, rgba(255, 224, 152, 0.48), rgba(242, 198, 114, 0.24));
+  box-shadow: inset 0 1px 2px rgba(120, 74, 18, 0.16);
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+html.dark button.VPSwitch.VPSwitchAppearance {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(90deg, rgba(28, 22, 19, 0.65), rgba(46, 35, 29, 0.85));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+html button.VPSwitch.VPSwitchAppearance:hover {
+  border-color: #d9942a;
+}
+
+html.dark button.VPSwitch.VPSwitchAppearance:hover {
+  border-color: color-mix(in srgb, var(--mc-page-accent) 70%, #d9942a);
+}
+
+html button.VPSwitch.VPSwitchAppearance > .check {
+  top: 1px;
+  left: 1px;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  background-color: transparent;
+  box-shadow:
+    0 0 9px rgba(246, 179, 66, 0.78),
+    0 1px 2px rgba(0, 0, 0, 0.28);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease !important;
+}
+
+html.dark button.VPSwitch.VPSwitchAppearance > .check {
+  transform: translateX(22px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+html button.VPSwitch.VPSwitchAppearance > .check > .icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+html button.VPSwitch.VPSwitchAppearance > .check > .icon > .vpi-sun,
+html button.VPSwitch.VPSwitchAppearance > .check > .icon > .vpi-moon {
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  -webkit-mask: none;
+  mask: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  transition: opacity 0.22s ease !important;
+}
+
+/* 浅色模式：亮起的红石灯 */
+html button.VPSwitch.VPSwitchAppearance > .check > .icon > .vpi-sun {
+  background-image: url('/icons/block__redstone_lamp_on.png');
+}
+
+/* 深色模式：熄灭的红石灯 */
+html button.VPSwitch.VPSwitchAppearance > .check > .icon > .vpi-moon {
+  background-image: url('/icons/block__redstone_lamp.png');
+}
+
+/* ── 16.6 顶栏布局重排：搜索(1) → 唱片机+箱子(2) → 红石灯(3) → MC喇叭红石音量(4) ── */
+.VPNavBar .content-body > .search { order: 1; }
+.VPNavBar .content-body > .menu { order: 1; }
+.VPNavBar .content-body > .mc-music-cluster.is-nav { order: 2; }
+.VPNavBar .content-body > .translations { order: 2; }
+.VPNavBar .content-body > .appearance { order: 3; }
+.VPNavBar .content-body > .mc-audio-btn-wrap.is-nav { order: 4; }
+.VPNavBar .content-body > .social-links { order: 4; }
+.VPNavBar .content-body > .extra { order: 4; }
+.VPNavBar .content-body > .hamburger { order: 5; }
+
+.mc-music-cluster.is-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mc-music-cluster.is-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 唱片机播放器与红石灯之间的竖向分隔线 */
+@media (min-width: 768px) {
+  .VPNavBar .content-body > .appearance {
+    display: flex;
+    align-items: center;
+  }
+
+  .VPNavBar .content-body > .appearance::before {
+    content: '';
+    margin: 0 14px 0 12px;
+    width: 1px;
+    height: 22px;
+    background-color: var(--vp-c-divider);
+  }
+}
+
+/* ── 16.7 顶栏 Minecraft 唱片机原声带播放器（左侧通高大唱盘 + 右侧歌名与进度条） ── */
+.mc-music-player {
+  --disc-accent: #49c96d;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 10px;
+  border: 1px solid var(--mc-glass-hairline);
+  background: var(--mc-surface);
+  box-shadow: inset 0 1px 0 var(--mc-glass-edge);
+  color: var(--vp-c-text-1);
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.mc-music-player.is-nav {
+  width: clamp(336px, 29vw, 424px);
+}
+
+.mc-music-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mc-music-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.mc-music-player:hover,
+.mc-music-player.is-playing,
+.mc-music-player.is-seeking {
+  border-color: color-mix(in srgb, var(--disc-accent) 44%, var(--mc-glass-hairline));
+}
+
+.mc-music-player.is-playing {
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 0 14px -6px color-mix(in srgb, var(--disc-accent) 55%, transparent);
+}
+
+.mc-music-player.is-scrub-fwd {
+  border-color: color-mix(in srgb, var(--disc-accent) 76%, #ffffff);
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 0 16px -3px color-mix(in srgb, var(--disc-accent) 72%, transparent);
+}
+
+.mc-music-player.is-scrub-rev {
+  border-color: rgba(96, 165, 250, 0.78);
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 0 16px -3px rgba(96, 165, 250, 0.62);
+}
+
+.mc-music-player.is-muted .mc-music-meta {
+  opacity: 0.72;
+}
+
+/* 拖起箱子里的唱片时，顶栏唱片机亮起投放引导框 */
+.mc-music-player.is-drag-ready {
+  border-color: rgba(245, 198, 66, 0.72);
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 0 14px -2px rgba(245, 198, 66, 0.45);
+}
+
+.mc-music-player.is-drop-target {
+  border-color: #4cff5c;
+  background: color-mix(in srgb, #4cff5c 14%, var(--mc-surface));
+  box-shadow:
+    inset 0 0 0 1px rgba(76, 255, 92, 0.55),
+    0 0 18px -2px rgba(76, 255, 92, 0.65);
+}
+
+.mc-jukebox-btn.is-draggable {
+  cursor: grab;
+}
+
+.mc-jukebox-btn.is-draggable:active {
+  cursor: grabbing;
+}
+
+/* 俯视原版 MC 唱片机顶面（放大通高版：清晰黑胶旋转唱盘 + 像素唱针 + 飘出音符） */
+.mc-jukebox-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.mc-jukebox-deck {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 5px;
+  background: url('/icons/music/jukebox_top.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.22s ease, transform 0.16s ease;
+}
+
+.mc-jukebox-btn:hover .mc-jukebox-deck {
+  transform: scale(1.04);
+}
+
+.mc-music-player.is-playing .mc-jukebox-deck {
+  box-shadow:
+    0 0 11px -1px color-mix(in srgb, var(--disc-accent) 76%, transparent),
+    0 2px 5px rgba(0, 0, 0, 0.54),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.38);
+}
+
+.mc-music-player.is-scrub-fwd .mc-jukebox-deck {
+  box-shadow:
+    0 0 14px 2px color-mix(in srgb, var(--disc-accent) 92%, #ffffff),
+    0 2px 5px rgba(0, 0, 0, 0.52);
+}
+
+.mc-music-player.is-scrub-rev .mc-jukebox-deck {
+  box-shadow:
+    0 0 14px 2px rgba(96, 165, 250, 0.9),
+    0 2px 5px rgba(0, 0, 0, 0.52);
+}
+
+/* 新唱片飞入落盘瞬间弹跳与微光反馈 */
+@keyframes mc-jukebox-land-pop {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--disc-accent) 92%, #ffffff);
+  }
+  45% {
+    transform: scale(1.1);
+    box-shadow: 0 0 15px 3px color-mix(in srgb, var(--disc-accent) 88%, #ffffff);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 11px -1px color-mix(in srgb, var(--disc-accent) 76%, transparent);
+  }
+}
+
+.mc-jukebox-deck.is-land-pulse {
+  animation: mc-jukebox-land-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 唱片机顶面中央凹槽（嵌入黑胶圆盘，四周露出完整原版木边框） */
+.mc-jukebox-well {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  background: radial-gradient(circle, rgba(20, 12, 8, 0.88) 55%, rgba(36, 20, 12, 0.52) 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.72);
+  opacity: 0.76;
+  transition: opacity 0.24s ease;
+}
+
+.mc-music-player.is-playing .mc-jukebox-well,
+.mc-music-player.is-awaiting .mc-jukebox-well,
+.mc-music-player.is-seeking .mc-jukebox-well {
+  opacity: 1;
+}
+
+.mc-music-player.is-awaiting .mc-jukebox-well {
+  animation: mc-disc-pulse 2.2s ease-in-out infinite;
+}
+
+.mc-turntable-vinyl {
+  display: block;
+  width: 26px;
+  height: 26px;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* 像素金属唱针：枢轴固定在唱片机右上角，暂停抬起、播放落盘，拖拽快进/倒带轻微摆动 */
+.mc-jukebox-arm {
+  position: absolute;
+  inset: 0;
+  width: 38px;
+  height: 38px;
+  pointer-events: none;
+  z-index: 2;
+  transform-origin: 81.25% 18.75%;
+  transform: rotate(-28deg);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.65));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mc-music-player.is-playing .mc-jukebox-arm,
+.mc-music-player.is-seeking .mc-jukebox-arm {
+  transform: rotate(0deg);
+}
+
+.mc-music-player.is-scrub-fwd .mc-jukebox-arm {
+  transform: rotate(4deg);
+}
+
+.mc-music-player.is-scrub-rev .mc-jukebox-arm {
+  transform: rotate(-7deg);
+}
+
+/* 播放时从唱片机飘出的原版像素音符粒子 */
+.mc-jukebox-notes {
+  position: absolute;
+  inset: -11px -4px auto -4px;
+  height: 22px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.mc-note-p {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  opacity: 0;
+  -webkit-mask: url('/icons/music/note.png') center / contain no-repeat;
+  mask: url('/icons/music/note.png') center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+.mc-note-p.p1 {
+  margin-left: -10px;
+  background-color: #4be86d;
+}
+
+.mc-note-p.p2 {
+  margin-left: 1px;
+  background-color: #3be0e8;
+}
+
+.mc-note-p.p3 {
+  margin-left: -4px;
+  background-color: #f5cf42;
+}
+
+.mc-music-player.is-playing .mc-note-p.p1 {
+  animation: mc-note-float-l 2.2s ease-out infinite;
+}
+
+.mc-music-player.is-playing .mc-note-p.p2 {
+  animation: mc-note-float-r 2.2s ease-out 0.72s infinite;
+}
+
+.mc-music-player.is-playing .mc-note-p.p3 {
+  animation: mc-note-float-c 2.2s ease-out 1.44s infinite;
+}
+
+@keyframes mc-disc-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mc-disc-pulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.85; }
+  50% { transform: scale(1.02); opacity: 1; }
+}
+
+@keyframes mc-note-float-l {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.75); }
+  18% { opacity: 0.95; }
+  75% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(-8px, -16px) scale(1.05); }
+}
+
+@keyframes mc-note-float-r {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.75); }
+  18% { opacity: 0.95; }
+  75% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(8px, -17px) scale(1.05); }
+}
+
+@keyframes mc-note-float-c {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.75); }
+  18% { opacity: 0.95; }
+  75% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(2px, -19px) scale(1); }
+}
+
+/* 曲目信息区：单行放大排版（歌曲名 - 作者 - 当前播放状态） */
+.mc-music-meta {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.mc-music-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.mc-music-sep {
+  font-size: 11.5px;
+  color: var(--vp-c-text-3);
+  flex-shrink: 0;
+}
+
+.mc-music-artist {
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.mc-music-state {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vp-c-text-3);
+  flex-shrink: 0;
+}
+
+.mc-music-player.is-playing .mc-music-state {
+  color: color-mix(in srgb, var(--disc-accent) 85%, var(--vp-c-text-1));
+}
+
+/* 控制按钮（上一首 / 播放暂停 / 下一首） */
+.mc-music-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.mc-music-ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vp-c-text-2);
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+}
+
+.mc-music-ctrl:hover {
+  color: var(--vp-c-text-1);
+  background: color-mix(in srgb, var(--vp-c-text-1) 9%, transparent);
+}
+
+.mc-music-ctrl:active {
+  transform: scale(0.92);
+}
+
+.mc-music-ctrl.play {
+  color: var(--vp-c-text-1);
+}
+
+/* 播放器底部音乐进度条（拖拽/点跳时驱动唱盘顺/逆时针加速旋转） */
+.mc-music-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 11px;
+  padding: 0 2px;
+}
+
+.mc-music-progress-row.is-disabled {
+  opacity: 0.45;
+}
+
+.mc-progress-hit {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 12px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.mc-music-progress-row.is-disabled .mc-progress-hit {
+  cursor: default;
+}
+
+.mc-progress-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--vp-c-text-1) 14%, transparent);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.25);
+  overflow: visible;
+}
+
+.mc-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--disc-accent) 72%, #2ea652),
+    var(--disc-accent)
+  );
+  box-shadow: 0 0 6px -1px color-mix(in srgb, var(--disc-accent) 70%, transparent);
+  transition: width 0.08s linear;
+}
+
+.mc-music-progress-row.is-seeking .mc-progress-fill {
+  transition: none;
+}
+
+.mc-progress-thumb {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--disc-accent) 75%, transparent),
+    0 1px 3px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%) scale(0.86);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  pointer-events: none;
+}
+
+.mc-progress-hit:hover .mc-progress-thumb,
+.mc-music-progress-row.is-seeking .mc-progress-thumb {
+  transform: translate(-50%, -50%) scale(1.16);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--disc-accent) 85%, transparent),
+    0 0 8px color-mix(in srgb, var(--disc-accent) 80%, transparent);
+}
+
+.mc-progress-time {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--vp-c-text-2);
+  user-select: none;
+}
+
+/* ── 红石中继器 5 档音量与全局静音弹窗（毛玻璃主题融合） ── */
+.mc-audio-btn-wrap.is-nav {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.mc-repeater-popover {
+  position: absolute;
+  top: calc(100% + 22px);
+  right: 0;
+  z-index: 85;
+  width: 196px;
+  padding: 12px 13px 10px;
+  border: 1px solid var(--mc-glass-hairline);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--vp-c-bg-soft) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  color: var(--vp-c-text-1);
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 18px 42px -8px rgba(0, 0, 0, 0.36);
+  user-select: none;
+  transform-origin: top right;
+}
+
+.dark .mc-repeater-popover {
+  background: color-mix(in srgb, var(--vp-c-bg-soft) 78%, #101216);
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 20px 48px -6px rgba(0, 0, 0, 0.68);
+}
+
+.mc-repeater-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.mc-repeater-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+.mc-repeater-val {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #e5484d;
+}
+
+.dark .mc-repeater-val {
+  color: #f87171;
+}
+
+.mc-repeater-val.is-muted {
+  color: var(--vp-c-text-3);
+}
+
+.mc-repeater-val.is-music-zero {
+  color: #d97706;
+}
+
+.dark .mc-repeater-val.is-music-zero {
+  color: #fbbf24;
+}
+
+.mc-repeater-body {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+/* 96×96（原版 16×16 整数 6× 放大）红石中继器顶面方块，嵌于毛玻璃内凹槽 */
+.mc-repeater-board {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid var(--mc-glass-hairline);
+  background: url('/icons/music/repeater.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.dark .mc-repeater-board {
+  filter: brightness(0.92) contrast(1.04);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.mc-repeater-board.is-lit {
+  background-image: url('/icons/music/repeater_on.png');
+}
+
+/* 上方固定红石火把（精准落在 16×16 顶面 x=7..8, y=2..3 -> top: 18.75%） */
+.mc-repeater-torch {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+}
+
+.mc-repeater-torch.is-fixed {
+  top: 18.75%;
+  z-index: 3;
+  cursor: pointer;
+}
+
+.mc-repeater-torch.is-fixed:hover .mc-torch-head {
+  transform: scale(1.16);
+}
+
+/* 下方红石导槽拖拽区（覆盖 y=30%..96%，5 档位精准分布在原版导槽内：100/75/50/25/0%） */
+.mc-repeater-groove-hit {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(30% 18% 3% 18%);
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 2;
+}
+
+.mc-repeater-torch.is-movable {
+  pointer-events: none;
+  transition: top 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mc-repeater-torch.is-movable.is-dragging {
+  transition: top 0.06s linear;
+}
+
+.mc-repeater-torch.is-movable.is-dragging .mc-torch-head {
+  transform: scale(1.15);
+}
+
+/* 俯视像素红石火把头（100% 取色自原版 redstone_torch.png / redstone_torch_off.png） */
+.mc-torch-head {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(135deg, #560000 0%, #480000 55%, #290000 100%);
+  border: 2px solid #2b1d12;
+  box-shadow:
+    0 3px 0 #6d5736,
+    0 4px 2px rgba(0, 0, 0, 0.55);
+  transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.is-lit > .mc-torch-head,
+.mc-screen-torch-btn.is-lit > .mc-torch-head {
+  background: linear-gradient(135deg, #ff7777 0%, #ffb0b0 48%, #ffd7d7 100%);
+  border: 2px solid #fd0000;
+  box-shadow:
+    0 0 10px 2px rgba(255, 42, 42, 0.88),
+    0 3px 0 #957546,
+    0 4px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* 右侧 5 档刻度胶囊，与整站毛玻璃风格统一 */
+.mc-repeater-ticks {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  padding-top: 20px;
+  padding-bottom: 1px;
+}
+
+.mc-repeater-tick {
+  height: 14px;
+  padding: 0 5px;
+  border: 1px solid var(--mc-glass-hairline);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--vp-c-text-1) 7%, transparent);
+  color: var(--vp-c-text-2);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.mc-repeater-tick:hover {
+  background: color-mix(in srgb, var(--vp-c-text-1) 14%, transparent);
+  color: var(--vp-c-text-1);
+}
+
+.mc-repeater-tick.is-active {
+  border-color: rgba(239, 68, 68, 0.65);
+  background: rgba(220, 38, 38, 0.86);
+  color: #ffffff;
+  box-shadow: 0 0 8px -2px rgba(239, 68, 68, 0.65);
+}
+
+.mc-repeater-tick.is-zero.is-active {
+  border-color: rgba(245, 158, 11, 0.68);
+  background: rgba(217, 119, 6, 0.88);
+  color: #ffffff;
+  box-shadow: 0 0 8px -2px rgba(245, 158, 11, 0.6);
+}
+
+.mc-repeater-hint {
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid var(--mc-glass-hairline);
+  font-size: 10.5px;
+  color: var(--vp-c-text-3);
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* 移动端抽屉内 5 档红石音量条 */
+.mc-screen-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--mc-glass-hairline);
+  background: var(--mc-surface);
+}
+
+.mc-screen-torch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--mc-glass-hairline);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mc-screen-ticks {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.mc-screen-ticks .mc-repeater-tick {
+  height: 26px;
+  font-size: 10.5px;
+}
+
+/* ── 播放器旁 MC 正面箱子按钮（恢复 1:1 正方形外边框 + 3D 翻盖开关动画） ── */
+.mc-chest-btn.is-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--mc-glass-hairline);
+  background: var(--mc-surface);
+  box-shadow: inset 0 1px 0 var(--mc-glass-edge);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.mc-chest-btn.is-nav:hover,
+.mc-chest-btn.is-nav.is-open {
+  border-color: #d9942a;
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 0 12px -4px rgba(217, 148, 42, 0.58);
+}
+
+.mc-chest-btn.is-nav:active {
+  transform: scale(0.95);
+}
+
+.mc-chest-sprite {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+  perspective: 64px;
+}
+
+.mc-chest-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* 闭合箱盖：打开时绕顶部铰链向后掀起 */
+.mc-chest-layer.lid-closed {
+  transform-origin: 50% 18%;
+  transform: rotateX(0deg);
+  opacity: 1;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+}
+
+.mc-chest-sprite.is-open .mc-chest-layer.lid-closed {
+  transform: rotateX(78deg);
+  opacity: 0;
+}
+
+/* 打开箱盖内侧：合上时折叠隐藏，打开时向上翻开定格 */
+.mc-chest-layer.lid-open {
+  transform-origin: 50% 38%;
+  transform: scaleY(0.18) translateY(3px);
+  opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease 0.04s;
+}
+
+.mc-chest-sprite.is-open .mc-chest-layer.lid-open {
+  transform: scaleY(1) translateY(0);
+  opacity: 1;
+}
+
+.mc-chest-btn.is-screen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--mc-glass-hairline);
+  background: var(--mc-surface);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ── 16.9 非模态毛玻璃 MC 唱片箱下拉面板（与全站色调融合，不遮挡页面点击） & Tooltip ── */
+.mc-chest-dropdown {
+  position: fixed;
+  z-index: 80;
+  width: min(398px, calc(100vw - 24px));
+  padding: 12px 13px 13px;
+  border: 1px solid var(--mc-glass-hairline);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--vp-c-bg-soft) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  color: var(--vp-c-text-1);
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 18px 44px -8px rgba(0, 0, 0, 0.34);
+  user-select: none;
+  transform-origin: top right;
+}
+
+.dark .mc-chest-dropdown {
+  background: color-mix(in srgb, var(--vp-c-bg-soft) 78%, #101216);
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 22px 52px -6px rgba(0, 0, 0, 0.68);
+}
+
+.mc-chest-dropdown.is-jukebox-dragging {
+  border-color: rgba(76, 255, 92, 0.68);
+  box-shadow:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 0 0 2px rgba(76, 255, 92, 0.45),
+    0 22px 52px -6px rgba(0, 0, 0, 0.68);
+}
+
+.mc-chest-drop-enter-active,
+.mc-chest-drop-leave-active {
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mc-chest-drop-enter-from,
+.mc-chest-drop-leave-to {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.96);
+}
+
+/* 箱子物品栏格子（严格 9 列 MC 凹槽结构 + 毛玻璃半透色调融合） */
+.mc-gui-section-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+.mc-gui-section-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--vp-c-text-3);
+}
+
+.mc-gui-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mc-gui-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--vp-c-text-1) 9%, transparent);
+  background: color-mix(in srgb, var(--vp-c-text-1) 5.5%, transparent);
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(0, 0, 0, 0.14),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.45);
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+}
+
+.dark .mc-gui-slot {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(12, 14, 18, 0.46);
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(0, 0, 0, 0.56),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.mc-gui-slot.is-occupied {
+  cursor: grab;
+}
+
+.mc-gui-slot.is-occupied:active {
+  cursor: grabbing;
+}
+
+.mc-gui-slot:hover {
+  border-color: color-mix(in srgb, var(--mc-page-accent) 45%, var(--mc-glass-hairline));
+  background: color-mix(in srgb, var(--mc-page-accent) 12%, transparent);
+}
+
+.dark .mc-gui-slot:hover {
+  background: color-mix(in srgb, var(--mc-page-accent) 14%, rgba(28, 31, 38, 0.72));
+}
+
+.mc-gui-slot.is-drop-target {
+  border-color: #4cff5c;
+  background: color-mix(in srgb, #4cff5c 20%, rgba(18, 42, 22, 0.65));
+  box-shadow:
+    inset 0 0 0 1px rgba(76, 255, 92, 0.45),
+    0 0 10px -2px rgba(76, 255, 92, 0.6);
+}
+
+.mc-gui-slot.is-dragging-src {
+  opacity: 0.45;
+}
+
+.mc-gui-disc-img {
+  display: block;
+  width: 74%;
+  height: 74%;
+  image-rendering: pixelated;
+  pointer-events: auto;
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.35));
+}
+
+/* 唱片在箱子与唱片机之间平滑飞行的过场贴图 */
+.mc-flying-disc {
+  position: fixed;
+  z-index: 260;
+  pointer-events: none;
+  will-change: transform, left, top, opacity;
+}
+
+.mc-flying-disc-img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  filter:
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 8px color-mix(in srgb, var(--fly-accent, #49c96d) 78%, transparent));
+}
+
+/* 原版 Minecraft 悬浮 Tooltip（紫黑双边框 + 天蓝物品名 + 灰字副标题） */
+.mc-item-tooltip {
+  position: fixed;
+  z-index: 200;
+  pointer-events: none;
+  min-width: 196px;
+  max-width: 276px;
+  padding: 7px 10px;
+  background: rgba(16, 0, 16, 0.94);
+  border: 2px solid #100010;
+  box-shadow:
+    inset 0 0 0 2px #5000ff,
+    0 8px 24px rgba(0, 0, 0, 0.65);
+  border-radius: 3px;
+  line-height: 1.45;
+}
+
+.mc-tip-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #55ffff;
+  text-shadow: 1.5px 1.5px 0 #153f3f;
+}
+
+.mc-tip-desc {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #c8c8c8;
+  text-shadow: 1px 1px 0 #2b2b2b;
+}
+
+.mc-tip-action {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #ffaa00;
+}
+
+.mc-tip-id {
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-family: var(--vp-font-family-mono);
+  color: #6f7682;
+}
+
+@media (max-width: 440px) {
+  .mc-gui-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* ── 16.8 红石灯旁 MC 音符盒声音控制按钮 ─────────────────────────────── */
+.mc-mute-btn.is-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--mc-glass-hairline);
+  background: var(--mc-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+.mc-mute-btn.is-nav:hover,
+.mc-mute-btn.is-nav.is-open {
+  border-color: #d9942a;
+  box-shadow: 0 0 10px -3px rgba(217, 148, 42, 0.58);
+}
+
+.mc-mute-btn.is-nav:active {
+  transform: scale(0.94);
+}
+
+.mc-mute-btn.is-muted {
+  border-color: rgba(220, 76, 76, 0.55);
+  background: rgba(220, 76, 76, 0.14);
+}
+
+.mc-mute-btn.is-music-zero {
+  border-color: rgba(217, 119, 6, 0.52);
+  background: rgba(217, 119, 6, 0.12);
+}
+
+.mc-noteblock-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+}
+
+.mc-noteblock-img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  image-rendering: pixelated;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.mc-mute-btn.is-muted .mc-noteblock-img {
+  filter: grayscale(0.6) brightness(0.72);
+  opacity: 0.82;
+}
+
+.mc-mute-btn.is-music-zero .mc-noteblock-img {
+  filter: saturate(0.72) brightness(0.9);
+}
+
+/* 全局静音时的红色对角斜杠 */
+.mc-noteblock-slash {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+}
+
+.mc-noteblock-slash::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -2px;
+  right: -2px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #ef4444;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+/* 仅音乐静音（0%，保留点击音效）时的右下角琥珀小角标 */
+.mc-noteblock-zero-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: #f59e0b;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+}
+
+/* 移动端导航抽屉内：完整播放器与静音按钮 */
+.mc-screen-audio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.mc-music-player.is-screen {
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  padding: 7px 10px 6px;
+  gap: 6px;
+}
+
+.mc-music-player.is-screen .mc-music-main {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.mc-music-player.is-screen .mc-music-meta {
+  flex: 1;
+  max-width: none;
+}
+
+.mc-music-player.is-screen .mc-music-progress-row {
+  width: 100%;
+  height: 16px;
+}
+
+.mc-music-player.is-screen .mc-progress-hit {
+  height: 18px;
+}
+
+.mc-music-player.is-screen .mc-progress-track {
+  height: 5px;
+}
+
+.mc-music-player.is-screen .mc-progress-thumb {
+  width: 10px;
+  height: 10px;
+}
+
+.mc-mute-btn.is-screen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--mc-glass-hairline);
+  background: var(--mc-surface);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* 响应式：中屏适度收窄宽展播放器，手机顶栏收为紧凑播放器不挤爆顶栏 */
+@media (max-width: 1140px) {
+  .mc-music-player.is-nav {
+    width: clamp(250px, 28vw, 326px);
+  }
+}
+
+@media (max-width: 767px) {
+  .VPNavBar .wrapper {
+    padding: 0 4px 0 14px;
+  }
+
+  .VPNavBar .content-body {
+    column-gap: 4px;
+  }
+
+  .mc-music-cluster.is-nav {
+    gap: 4px;
+  }
+
+  .mc-music-player.is-nav {
+    width: auto;
+    height: 32px;
+    gap: 0;
+    padding: 1px 3px;
+  }
+
+  /* 手机顶栏只保留紧凑唱片机按钮 + 箱子入口，完整切歌、进度条与音量在抽屉或箱子弹窗内 */
+  .mc-music-player.is-nav .mc-music-body {
+    display: none;
+  }
+
+  .mc-music-player.is-nav .mc-jukebox-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .mc-music-player.is-nav .mc-jukebox-deck,
+  .mc-music-player.is-nav .mc-jukebox-arm {
+    width: 26px;
+    height: 26px;
+  }
+
+  .mc-music-player.is-nav .mc-jukebox-well {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mc-music-player.is-nav .mc-turntable-vinyl {
+    width: 19px;
+    height: 19px;
+  }
+
+  .mc-chest-btn.is-nav {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .mc-chest-btn.is-nav .mc-chest-sprite {
+    width: 19px;
+    height: 19px;
+  }
+
+  .mc-audio-btn-wrap.is-nav {
+    margin-left: 0;
+  }
+}
+
 /* ── 17. 移动端与降级收尾（必须置于文件最末尾） ────────────────────────── */
 @media (max-width: 959px) {
   /* 移动端顶栏不随页面固定，经验条贴屏幕最顶端，避免滚动后悬空压在正文卡片上 */
@@ -1684,7 +3055,12 @@ body::before {
   .vp-doc a.mc-card .mc-icon,
   .vp-doc details.mc-section > summary .mc-icon,
   .mc-hero-dot,
-  .mc-rank-dot {
+  .mc-rank-dot,
+  .mc-turntable-vinyl,
+  .mc-jukebox-arm,
+  .mc-note-p,
+  html button.VPSwitch.VPSwitchAppearance,
+  html button.VPSwitch.VPSwitchAppearance > .check {
     transition: none !important;
     animation: none !important;
   }

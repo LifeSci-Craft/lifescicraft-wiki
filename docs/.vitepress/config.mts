@@ -23,13 +23,8 @@ export default defineConfig({
     logo: '/icons/item__knowledge_book.png',
     siteTitle: 'LifeSci-Craft Wiki',
 
-    nav: [
-      { text: '新玩家指南', link: '/guide/newbie' },
-      { text: '服务器规则', link: '/guide/rules' },
-      { text: '特殊功能', link: '/features/', activeMatch: '^/features/' },
-      { text: '常用指令', link: '/commands', activeMatch: '^/commands' },
-      { text: '常见问题', link: '/guide/faq' },
-    ],
+    // 顶部快捷导航已由左侧栏完整覆盖，此处留空以腾出空间放置唱片机音乐播放器
+    nav: [],
 
     sidebar: [
       {
