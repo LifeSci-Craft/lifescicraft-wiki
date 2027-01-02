@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { useData } from 'vitepress'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   activeDrag,
   chestOpen,
@@ -14,6 +15,9 @@ import {
   type McTrack,
 } from './mcAudioState'
 import { playMcChestSound, playMcClickSound } from './mcSound'
+
+const { lang } = useData()
+const isEn = computed(() => lang.value.toLowerCase().startsWith('en'))
 
 const overSlotIdx = ref<number | null>(null)
 const panelPos = ref<{ top: number; right: number }>({ top: 70, right: 16 })
@@ -173,8 +177,10 @@ onUnmounted(() => {
         @drop="onDropChestPanel"
       >
         <div class="mc-gui-section-label">
-          <span>唱片箱</span>
-          <span class="mc-gui-section-hint">拖至上方唱片机播放 · 拖出唱片机暂停</span>
+          <span>{{ isEn ? 'Disc Chest' : '唱片箱' }}</span>
+          <span class="mc-gui-section-hint">
+            {{ isEn ? 'Drag to jukebox · Drag out to pause' : '拖至上方唱片机播放 · 拖出唱片机暂停' }}
+          </span>
         </div>
 
         <div class="mc-gui-grid">
@@ -246,13 +252,21 @@ onUnmounted(() => {
       role="tooltip"
     >
       <div class="mc-tip-name">
-        {{ hoveredTrack.category === 'ost' ? '原声带唱片' : '音乐唱片' }}
+        {{
+          hoveredTrack.category === 'ost'
+            ? isEn
+              ? 'Soundtrack Disc'
+              : '原声带唱片'
+            : isEn
+              ? 'Music Disc'
+              : '音乐唱片'
+        }}
       </div>
       <div class="mc-tip-desc">
         {{ hoveredTrack.artist }} - {{ hoveredTrack.title }}
       </div>
       <div class="mc-tip-action">
-        拖至上方唱片机或点击播放
+        {{ isEn ? 'Drag to jukebox or click to play' : '拖至上方唱片机或点击播放' }}
       </div>
       <div class="mc-tip-id">{{ hoveredTrack.mcId }}</div>
     </div>

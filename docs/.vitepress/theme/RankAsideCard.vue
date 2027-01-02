@@ -1,4 +1,5 @@
 <script setup>
+import { useData } from 'vitepress'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 /**
@@ -11,6 +12,9 @@ const RANK_API_URL =
 const REFRESH_MS = 60_000
 const STALE_ON_VISIBLE_MS = 30_000
 const TIMEOUT_MS = 6_000
+
+const { lang } = useData()
+const isEn = computed(() => lang.value.toLowerCase().startsWith('en'))
 
 const state = ref('loading') // 'loading' | 'ready' | 'offline'
 const players = ref([])
@@ -31,16 +35,17 @@ const visibleRankings = computed(() =>
 const hasMore = computed(() => players.value.length > 5)
 
 const statusBadgeText = computed(() => {
-  if (state.value === 'loading') return '同步中'
-  if (state.value === 'offline') return '暂不可达'
-  return `${onlinePlayers.value.length} 人在线`
+  if (state.value === 'loading') return isEn.value ? 'Syncing' : '同步中'
+  if (state.value === 'offline') return isEn.value ? 'Offline' : '暂不可达'
+  return isEn.value ? `${onlinePlayers.value.length} online` : `${onlinePlayers.value.length} 人在线`
 })
 
 const totalMetaText = computed(() => {
   if (!formattedTotal.value) return ''
-  // 紧凑显示（如 "425h 35m" -> "总计 425h"），避免在窄右侧栏折行
+  // 紧凑显示（如 "425h 35m" -> "总计 425h" / "Total 425h"），避免在窄右侧栏折行
   const hourMatch = formattedTotal.value.match(/^\d+h/)
-  return `总计 ${hourMatch ? hourMatch[0] : formattedTotal.value}`
+  const val = hourMatch ? hourMatch[0] : formattedTotal.value
+  return isEn.value ? `Total ${val}` : `总计 ${val}`
 })
 
 const avatarUrl = (player) => {
@@ -96,7 +101,6 @@ const loadRankings = async () => {
     lastFetchAt = Date.now()
   } catch (err) {
     if (err && err.name === 'AbortError' && inFlightController !== controller) return
-    // 若从未成功拉取过，则切为离线/暂不可达提示；已有旧数据时保留列表并标记暂不可达
     state.value = 'offline'
   } finally {
     window.clearTimeout(timeoutId)
@@ -144,11 +148,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <aside class="mc-rank-card" :data-state="state" aria-label="服务器在线动态与时长榜">
+  <aside
+    class="mc-rank-card"
+    :data-state="state"
+    :aria-label="isEn ? 'Online activity and playtime leaderboard' : '服务器在线动态与时长榜'"
+  >
     <div class="mc-rank-head">
       <div class="mc-rank-title-wrap">
         <span class="mc-rank-dot" aria-hidden="true"></span>
-        <span class="mc-rank-title">在线动态</span>
+        <span class="mc-rank-title">{{ isEn ? 'Online' : '在线动态' }}</span>
         <span class="mc-rank-count">{{ statusBadgeText }}</span>
       </div>
       <a
@@ -156,34 +164,34 @@ onUnmounted(() => {
         target="_blank"
         rel="noopener noreferrer"
         class="mc-rank-more"
-        title="打开完整排行榜网页"
+        :title="isEn ? 'Open full web leaderboard' : '打开完整排行榜网页'"
       >
-        完整榜 ↗
+        {{ isEn ? 'Full ↗' : '完整榜 ↗' }}
       </a>
     </div>
 
     <!-- 当前在线玩家 -->
     <div class="mc-rank-section">
       <div class="mc-rank-sec-head">
-        <span>当前在线</span>
-        <span v-if="state === 'ready'" class="mc-rank-sec-meta">生存服</span>
+        <span>{{ isEn ? 'Currently Online' : '当前在线' }}</span>
+        <span v-if="state === 'ready'" class="mc-rank-sec-meta">{{ isEn ? 'Survival' : '生存服' }}</span>
       </div>
 
       <div v-if="state === 'loading'" class="mc-rank-empty">
-        正在同步在线状态…
+        {{ isEn ? 'Syncing online status…' : '正在同步在线状态…' }}
       </div>
       <div v-else-if="state === 'offline'" class="mc-rank-empty is-offline">
-        排行榜服务暂不可达
+        {{ isEn ? 'Leaderboard unreachable' : '排行榜服务暂不可达' }}
       </div>
       <div v-else-if="onlinePlayers.length === 0" class="mc-rank-empty">
-        当前暂无玩家在线
+        {{ isEn ? 'No players online' : '当前暂无玩家在线' }}
       </div>
       <ul v-else class="mc-rank-online-list">
         <li
           v-for="p in onlinePlayers"
           :key="`on-${p.uuid}`"
           class="mc-rank-chip"
-          :title="`${p.name}（累计 ${p.formatted}）`"
+          :title="isEn ? `${p.name} (Total ${p.formatted})` : `${p.name}（累计 ${p.formatted}）`"
         >
           <span class="mc-rank-avatar-wrap is-sm">
             <img
@@ -208,17 +216,17 @@ onUnmounted(() => {
     <!-- 在线时间榜单 -->
     <div class="mc-rank-section">
       <div class="mc-rank-sec-head">
-        <span>在线时长榜</span>
+        <span>{{ isEn ? 'Playtime Rank' : '在线时长榜' }}</span>
         <span v-if="totalMetaText" class="mc-rank-sec-meta">{{ totalMetaText }}</span>
       </div>
 
       <div v-if="players.length === 0 && state === 'loading'" class="mc-rank-empty">
-        正在加载榜单…
+        {{ isEn ? 'Loading rankings…' : '正在加载榜单…' }}
       </div>
       <div v-else-if="players.length === 0" class="mc-rank-empty">
-        暂无榜单数据
+        {{ isEn ? 'No ranking data' : '暂无榜单数据' }}
       </div>
-      <table v-else class="mc-rank-table" aria-label="在线时间排行榜">
+      <table v-else class="mc-rank-table" :aria-label="isEn ? 'Playtime leaderboard' : '在线时间排行榜'">
         <tbody>
           <tr
             v-for="p in visibleRankings"
@@ -240,7 +248,11 @@ onUnmounted(() => {
                   @error="onAvatarError(p.uuid)"
                 />
                 <span v-else class="mc-rank-avatar-fallback">{{ p.name.slice(0, 1).toUpperCase() }}</span>
-                <span v-if="p.online" class="mc-rank-avatar-dot" title="当前在线"></span>
+                <span
+                  v-if="p.online"
+                  class="mc-rank-avatar-dot"
+                  :title="isEn ? 'Online now' : '当前在线'"
+                ></span>
               </span>
               <span class="mc-rank-name">{{ p.name }}</span>
             </td>
@@ -255,7 +267,15 @@ onUnmounted(() => {
         class="mc-rank-toggle"
         @click="expanded = !expanded"
       >
-        {{ expanded ? '收起至前 5 名' : `展开查看更多（${Math.min(players.length, 10)}）` }}
+        {{
+          expanded
+            ? isEn
+              ? 'Collapse to Top 5'
+              : '收起至前 5 名'
+            : isEn
+              ? `Show more (${Math.min(players.length, 10)})`
+              : `展开查看更多（${Math.min(players.length, 10)}）`
+        }}
       </button>
     </div>
   </aside>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useData } from 'vitepress'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
   initMcAudio,
@@ -13,6 +14,9 @@ import { playMcClickSound } from './mcSound'
 defineProps<{
   variant?: 'nav' | 'screen'
 }>()
+
+const { lang } = useData()
+const isEn = computed(() => lang.value.toLowerCase().startsWith('en'))
 
 const panelOpen = ref(false)
 const wrapRef = ref<HTMLElement | null>(null)
@@ -30,14 +34,24 @@ const repeaterStepIndex = computed(() => {
 const isMusicOnlyMuted = computed(() => !isMuted.value && volume.value === 0)
 
 const btnTitle = computed(() => {
-  if (isMuted.value) return '全局已静音（点击音符盒打开红石音量调节）'
-  if (volume.value === 0) return '音乐音量 0% · 点击音效正常（点击音符盒调节红石音量）'
-  return `音乐音量 ${volume.value}%（点击音符盒打开红石音量与静音控制）`
+  if (isMuted.value) {
+    return isEn.value
+      ? 'Global mute ON (Click Note Block for Redstone volume control)'
+      : '全局已静音（点击音符盒打开红石音量调节）'
+  }
+  if (volume.value === 0) {
+    return isEn.value
+      ? 'Music 0% · Click SFX ON (Click Note Block to adjust)'
+      : '音乐音量 0% · 点击音效正常（点击音符盒调节红石音量）'
+  }
+  return isEn.value
+    ? `Music volume ${volume.value}% (Click Note Block for Redstone audio control)`
+    : `音乐音量 ${volume.value}%（点击音符盒打开红石音量与静音控制）`
 })
 
 const headerValueText = computed(() => {
-  if (isMuted.value) return '全局静音'
-  if (volume.value === 0) return '音乐 0%'
+  if (isMuted.value) return isEn.value ? 'Muted' : '全局静音'
+  if (volume.value === 0) return isEn.value ? 'BGM 0%' : '音乐 0%'
   return `${volume.value}%`
 })
 
@@ -180,7 +194,7 @@ onUnmounted(() => {
         @wheel="onRepeaterWheel"
       >
         <div class="mc-repeater-head">
-          <span class="mc-repeater-title">红石音量</span>
+          <span class="mc-repeater-title">{{ isEn ? 'Redstone Vol.' : '红石音量' }}</span>
           <span
             class="mc-repeater-val"
             :class="{ 'is-muted': isMuted, 'is-music-zero': isMusicOnlyMuted }"
@@ -262,7 +276,9 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div class="mc-repeater-hint">上火把全静音 · 下火把0%留音效</div>
+        <div class="mc-repeater-hint">
+          {{ isEn ? 'Top: mute all · 0%: keep SFX' : '上火把全静音 · 下火把0%留音效' }}
+        </div>
       </div>
     </Transition>
   </div>
