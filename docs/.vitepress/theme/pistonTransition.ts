@@ -7,9 +7,36 @@
  *   2. 跟（Advance）：旧页面与活塞头原地锁住，红石块与活塞底座向前跟进 +1B 收拢木杆，
  *                     恢复紧凑正方形机身，准备下一格推进。
  *
- * 每行按各自独立的延时与节奏（波浪感 + 随机抖动）逐格蠕动穿越屏幕，
- * 推完旧页面后整台盾构机顺势从右侧退场，露出背后的新页面。
+ * 性能优化：全舞台由单个统一 requestAnimationFrame 时间轴驱动红石通电与轻量 Canvas 火花渲染，
+ * 避免单次转场创建数百个 setTimeout 与数百个火花 DOM 节点。
  */
+
+const TARGET_BLOCK_SIZE = 96
+
+interface SparkParticle {
+  x0: number
+  y0: number
+  dx: number
+  dy: number
+  size: number
+  bornAt: number
+  dur: number
+}
+
+interface RowRuntime {
+  rowTop: number
+  startDelay: number
+  msPerCycle: number
+  totalDur: number
+  started: boolean
+  rsActive: boolean
+  lastSparkStep: number
+  oldStrip: HTMLElement
+  head: HTMLElement
+  rig: HTMLElement
+  shaft: HTMLElement
+  rs: HTMLElement
+}
 
 let activeCleanup: (() => void) | null = null
 
@@ -46,34 +73,6 @@ function getContentBounds() {
   }
 }
 
-function spawnRowSparks(container: HTMLElement, x: number, y: number) {
-  if (x < 0 || x > container.clientWidth) return
-  for (let i = 0; i < 3; i += 1) {
-    const dot = document.createElement('span')
-    dot.className = 'mc-piston-spark'
-    const angle = (Math.random() - 0.5) * Math.PI * 1.4
-    const dist = 10 + Math.random() * 20
-    const size = 4 + Math.round(Math.random() * 3)
-    dot.style.width = `${size}px`
-    dot.style.height = `${size}px`
-    dot.style.left = `${Math.round(x)}px`
-    dot.style.top = `${Math.round(y)}px`
-    container.appendChild(dot)
-    dot.animate(
-      [
-        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-        {
-          transform: `translate(calc(-50% + ${Math.round(Math.cos(angle) * dist)}px), calc(-50% + ${Math.round(
-            Math.sin(angle) * dist + 7,
-          )}px)) scale(0.2)`,
-          opacity: 0,
-        },
-      ],
-      { duration: 200 + Math.random() * 120, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
-    )
-  }
-}
-
 function createCleanClone(vpContent: HTMLElement): HTMLElement {
   const cloned = vpContent.cloneNode(true) as HTMLElement
   cloned.removeAttribute('id')
@@ -85,12 +84,6 @@ function createCleanClone(vpContent: HTMLElement): HTMLElement {
   return cloned
 }
 
-/**
- * 为单个「推 1B → 顿 → 跟 1B → 顿」周期生成三轨同步关键帧：
- * - head & strip：前段快推 +1B，后段原地锁住等待机身跟进
- * - rig（红石块 + 底座）：前段原地发力，后段快进 +1B 追上活塞头
- * - rod（木杆）：位置跟随 rig 右缘，宽度 0 → 1B → 0（永远不超过 1 格！）
- */
 function buildCrawlerKeyframes(stepCount: number, B: number) {
   const frontFrames: Keyframe[] = []
   const rigFrames: Keyframe[] = []
@@ -98,7 +91,6 @@ function buildCrawlerKeyframes(stepCount: number, B: number) {
 
   const EASE_SNAP = 'cubic-bezier(0.2, 0.9, 0.3, 1)'
 
-  // k=0 初始状态：旧页面在 x=0，整台盾构机藏在 [-2B, 0] 左侧紧贴旧页面
   frontFrames.push({ transform: 'translateX(0px)', offset: 0 })
   rigFrames.push({ transform: 'translateX(0px)', offset: 0 })
   rodFrames.push({ transform: 'translateX(0px)', width: '0px', opacity: 0, offset: 0 })
@@ -148,7 +140,7 @@ function buildCrawlerKeyframes(stepCount: number, B: number) {
 export function triggerPistonTransition(targetHref: string): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
   if (prefersReducedMotion()) return
-  // 手机窄屏跳过 6–11 份整页 DOM 克隆，交由轻量淡入切页避免低配设备掉帧
+  // 手机窄屏跳过多行整页 DOM 克隆，交由轻量淡入切页避免低配设备掉帧
   if (window.innerWidth < 640) return
   if (normalizeRoute(targetHref) === normalizeRoute(window.location.href)) return
 
@@ -164,19 +156,17 @@ export function triggerPistonTransition(targetHref: string): void {
   const contentRect = vpContent.getBoundingClientRect()
   const baseClone = createCleanClone(vpContent)
 
-  // 严格正方形方块边长 B（整数像素，确保所有原版 16×16 贴图绝不变形）
-  const targetB = window.innerWidth < 640 ? 64 : 96
-  const rowCount = Math.max(6, Math.min(11, Math.ceil(height / targetB)))
+  const rowCount = Math.max(6, Math.min(11, Math.ceil(height / TARGET_BLOCK_SIZE)))
   const B = Math.max(48, Math.round(height / rowCount))
-  const totalCanvasH = Math.max(height, rowCount * B)
+  const stageH = Math.min(height, Math.max(height, rowCount * B))
 
   // 原版 16×16 比例
-  const rsW = B                       // 16/16 = 严格正方形红石块
-  const bodyW = Math.round(B * 0.75)  // 12/16 = 活塞底座
-  const headW = B - bodyW             //  4/16 = 活塞头（底座 + 头 = 严格 B×B 正方形）
-  const shaftH = Math.round(B * 0.25) //  4/16 = 活塞木杆厚度
-  const rigTotalW = rsW + bodyW       // 1.75B
-  const stepCount = Math.ceil((width + 2 * B) / B) // 推完旧页面后整台盾构机完全驶出右侧
+  const rsW = B
+  const bodyW = Math.round(B * 0.75)
+  const headW = B - bodyW
+  const shaftH = Math.round(B * 0.25)
+  const rigTotalW = rsW + bodyW
+  const stepCount = Math.ceil((width + 2 * B) / B)
 
   const stage = document.createElement('div')
   stage.className = 'mc-piston-stage'
@@ -184,17 +174,34 @@ export function triggerPistonTransition(targetHref: string): void {
   stage.style.top = `${top}px`
   stage.style.left = `${left}px`
   stage.style.width = `${width}px`
-  stage.style.height = `${Math.min(height, totalCanvasH)}px`
+  stage.style.height = `${stageH}px`
 
-  const timers: number[] = []
+  // 单张轻量火花画布
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const sparksCanvas = document.createElement('canvas')
+  sparksCanvas.className = 'mc-piston-sparks-canvas'
+  sparksCanvas.width = Math.round(width * dpr)
+  sparksCanvas.height = Math.round(stageH * dpr)
+  const sparksCtx = sparksCanvas.getContext('2d')
+  if (sparksCtx) {
+    sparksCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    sparksCtx.imageSmoothingEnabled = false
+  }
+
   const anims: Animation[] = []
+  let rafId = 0
   let cleaned = false
 
   const cleanup = () => {
     if (cleaned) return
     cleaned = true
-    timers.forEach((id) => window.clearTimeout(id))
+    if (rafId) {
+      window.cancelAnimationFrame(rafId)
+      rafId = 0
+    }
     anims.forEach((a) => a.cancel())
+    sparksCanvas.width = 0
+    sparksCanvas.height = 0
     stage.remove()
     if (activeCleanup === cleanup) activeCleanup = null
   }
@@ -202,7 +209,7 @@ export function triggerPistonTransition(targetHref: string): void {
 
   const { frontFrames, rigFrames, rodFrames } = buildCrawlerKeyframes(stepCount, B)
 
-  // 每次转场用 Fisher-Yates 洗牌随机决定每行活塞启动顺序，并加快整体蠕动节奏
+  // Fisher-Yates 洗牌随机决定每行活塞启动顺序
   const shuffledOrder = Array.from({ length: rowCount }, (_, i) => i)
   for (let i = shuffledOrder.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1))
@@ -212,24 +219,22 @@ export function triggerPistonTransition(targetHref: string): void {
   shuffledOrder.forEach((rowIdx, orderPos) => {
     rank[rowIdx] = orderPos
   })
-  const rowTimings = Array.from({ length: rowCount }, (_, i) => {
-    const startDelay = 16 + rank[i] * 32 + Math.round(Math.random() * 34)
-    const msPerCycle = 78 + Math.round(Math.random() * 28) // 每格「推+跟」78–106ms，利落清晰
-    const totalDur = stepCount * msPerCycle
-    return { startDelay, msPerCycle, totalDur }
-  })
 
-  const maxEnd = Math.max(...rowTimings.map((t) => t.startDelay + t.totalDur))
+  const rows: RowRuntime[] = []
+  let maxEnd = 0
 
   for (let i = 0; i < rowCount; i += 1) {
     const rowTop = i * B
+    const startDelay = 16 + rank[i] * 32 + Math.round(Math.random() * 34)
+    const msPerCycle = 78 + Math.round(Math.random() * 28)
+    const totalDur = stepCount * msPerCycle
+    if (startDelay + totalDur > maxEnd) maxEnd = startDelay + totalDur
 
     const row = document.createElement('div')
     row.className = 'mc-piston-row'
     row.style.top = `${rowTop}px`
     row.style.height = `${B}px`
 
-    // 旧页面本行水平条带（高度严格 B px）
     const oldStrip = document.createElement('div')
     oldStrip.className = 'mc-piston-strip'
     const inner = document.createElement('div')
@@ -240,7 +245,6 @@ export function triggerPistonTransition(targetHref: string): void {
     inner.appendChild(i === rowCount - 1 ? baseClone : (baseClone.cloneNode(true) as HTMLElement))
     oldStrip.appendChild(inner)
 
-    // 盾构机机身（左侧严格 1:1 红石块 + 12:16 活塞底座），初始位于 [-2B, -0.25B]
     const rig = document.createElement('div')
     rig.className = 'mc-piston-unit'
     rig.style.left = `${-2 * B}px`
@@ -262,14 +266,12 @@ export function triggerPistonTransition(targetHref: string): void {
     rig.appendChild(rs)
     rig.appendChild(body)
 
-    // 1 格活塞木杆（始终从机身右缘 -headW 伸长至 head 左缘，最大宽度严格 = B）
     const shaft = document.createElement('div')
     shaft.className = 'mc-piston-rod'
     shaft.style.left = `${-headW}px`
     shaft.style.height = `${shaftH}px`
     shaft.style.backgroundSize = `${B}px ${shaftH}px`
 
-    // 严格 4:16 活塞头，初始位于 [-0.25B, 0] 紧贴旧页面左边缘
     const head = document.createElement('div')
     head.className = 'mc-piston-head-cell'
     head.style.left = `${-headW}px`
@@ -283,43 +285,119 @@ export function triggerPistonTransition(targetHref: string): void {
     row.appendChild(rig)
     stage.appendChild(row)
 
-    const { startDelay, msPerCycle, totalDur } = rowTimings[i]
+    rows.push({
+      rowTop,
+      startDelay,
+      msPerCycle,
+      totalDur,
+      started: false,
+      rsActive: false,
+      lastSparkStep: -1,
+      oldStrip,
+      head,
+      rig,
+      shaft,
+      rs,
+    })
+  }
 
-    timers.push(
-      window.setTimeout(() => {
-        if (cleaned) return
+  stage.appendChild(sparksCanvas)
+  document.body.appendChild(stage)
+
+  const sparks: SparkParticle[] = []
+  const t0 = performance.now()
+
+  const emitSparks = (x: number, y: number, now: number) => {
+    if (x < 0 || x > width) return
+    for (let s = 0; s < 3; s += 1) {
+      const angle = (Math.random() - 0.5) * Math.PI * 1.4
+      const dist = 10 + Math.random() * 20
+      sparks.push({
+        x0: x,
+        y0: y,
+        dx: Math.cos(angle) * dist,
+        dy: Math.sin(angle) * dist + 7,
+        size: 4 + Math.round(Math.random() * 3),
+        bornAt: now,
+        dur: 200 + Math.random() * 120,
+      })
+    }
+  }
+
+  const tick = (now: number) => {
+    if (cleaned) return
+    const elapsedTotal = now - t0
+
+    for (let i = 0; i < rows.length; i += 1) {
+      const r = rows[i]
+      const rowElapsed = elapsedTotal - r.startDelay
+      if (rowElapsed < 0) continue
+
+      if (!r.started) {
+        r.started = true
         const timing: KeyframeAnimationOptions = {
-          duration: totalDur,
+          duration: r.totalDur,
           easing: 'linear',
           fill: 'forwards',
         }
         anims.push(
-          oldStrip.animate(frontFrames, timing),
-          head.animate(frontFrames, timing),
-          rig.animate(rigFrames, timing),
-          shaft.animate(rodFrames, timing),
+          r.oldStrip.animate(frontFrames, timing),
+          r.head.animate(frontFrames, timing),
+          r.rig.animate(rigFrames, timing),
+          r.shaft.animate(rodFrames, timing),
         )
+      }
 
-        // 每次「推」阶段点亮红石块并在红石块右侧冒出火花
-        for (let k = 0; k < stepCount; k += 1) {
-          const rsCenterX = k * B - B
-          timers.push(
-            window.setTimeout(() => {
-              if (cleaned) return
-              rs.classList.add('is-active')
-              spawnRowSparks(stage, rsCenterX, rowTop + B / 2)
-              timers.push(
-                window.setTimeout(() => {
-                  if (!cleaned) rs.classList.remove('is-active')
-                }, Math.round(msPerCycle * 0.45)),
-              )
-            }, k * msPerCycle),
-          )
+      if (rowElapsed < r.totalDur) {
+        const stepIdx = Math.min(stepCount - 1, Math.floor(rowElapsed / r.msPerCycle))
+        const cycleFrac = (rowElapsed - stepIdx * r.msPerCycle) / r.msPerCycle
+        const wantActive = cycleFrac < 0.45
+        if (wantActive !== r.rsActive) {
+          r.rsActive = wantActive
+          r.rs.classList.toggle('is-active', wantActive)
         }
-      }, startDelay),
-    )
+        if (stepIdx > r.lastSparkStep) {
+          r.lastSparkStep = stepIdx
+          emitSparks(stepIdx * B - B, r.rowTop + B / 2, now)
+        }
+      } else if (r.rsActive) {
+        r.rsActive = false
+        r.rs.classList.remove('is-active')
+      }
+    }
+
+    if (sparksCtx) {
+      sparksCtx.clearRect(0, 0, width, stageH)
+      let writeIdx = 0
+      for (let i = 0; i < sparks.length; i += 1) {
+        const sp = sparks[i]
+        const t = (now - sp.bornAt) / sp.dur
+        if (t >= 1) continue
+        // 等效 cubic-bezier(0.22, 1, 0.36, 1) 快启缓收
+        const ease = 1 - Math.pow(1 - Math.max(0, t), 3)
+        const scale = 1 - 0.8 * ease
+        const sz = Math.max(1, sp.size * scale)
+        const x = sp.x0 + sp.dx * ease - sz / 2
+        const y = sp.y0 + sp.dy * ease - sz / 2
+        sparksCtx.globalAlpha = 1 - ease
+        sparksCtx.shadowColor = '#ff2e1f'
+        sparksCtx.shadowBlur = 8
+        sparksCtx.fillStyle = '#ff4a3d'
+        sparksCtx.fillRect(Math.round(x), Math.round(y), Math.round(sz), Math.round(sz))
+        sparks[writeIdx] = sp
+        writeIdx += 1
+      }
+      sparks.length = writeIdx
+      sparksCtx.globalAlpha = 1
+      sparksCtx.shadowBlur = 0
+    }
+
+    if (elapsedTotal >= maxEnd + 80) {
+      cleanup()
+      return
+    }
+    rafId = window.requestAnimationFrame(tick)
   }
 
-  timers.push(window.setTimeout(cleanup, maxEnd + 80))
-  document.body.appendChild(stage)
+  rafId = window.requestAnimationFrame(tick)
 }

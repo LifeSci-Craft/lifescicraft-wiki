@@ -170,14 +170,13 @@ pageClass: mc-home
 
 <div class="meta-list">
 
-- **维护者**：Pau1AM
+- **维护者**：Pau1am
 - **AI Agent 辅助撰写**：WorkBuddy（DeepSeek-V4 Flash）
-- **最后维护**：2026 年 10 月 3 日
-- 本 Wiki 面向服务器成员开放，内容持续更新中
+- 本 Wiki 面向服务器成员开放，内容随版本持续更新（各页最近修订时间见页脚）
 - 如发现信息过时或有误，欢迎随时联系管理组修订
 
 </div>
 
-<img src="/logo.png" alt="LifeSci-Craft 服务器 logo" class="mc-logo" width="512" height="512" loading="lazy" decoding="async" />
+<img src="/logo.webp" alt="LifeSci-Craft 服务器 logo" class="mc-logo" width="512" height="512" loading="lazy" decoding="async" />
 
 </details>

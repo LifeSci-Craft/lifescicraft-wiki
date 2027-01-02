@@ -169,7 +169,7 @@ onUnmounted(() => {
       }"
       :aria-expanded="panelOpen"
       :title="btnTitle"
-      aria-label="打开红石声音控制"
+      :aria-label="isEn ? 'Open Redstone audio controls' : '打开红石声音控制'"
       @click="panelOpen = !panelOpen"
     >
       <span class="mc-noteblock-wrap" aria-hidden="true">
@@ -190,7 +190,7 @@ onUnmounted(() => {
         v-if="panelOpen"
         class="mc-repeater-popover"
         role="group"
-        aria-label="红石中继器音量与全局静音调节"
+        :aria-label="isEn ? 'Redstone repeater volume and global mute' : '红石中继器音量与全局静音调节'"
         @wheel="onRepeaterWheel"
       >
         <div class="mc-repeater-head">
@@ -216,8 +216,24 @@ onUnmounted(() => {
               class="mc-repeater-torch is-fixed"
               :class="{ 'is-lit': !isMuted }"
               data-mc-sfx="custom"
-              :title="isMuted ? '点击点亮红石火把取消全局静音' : '点击熄灭红石火把开启全局静音'"
-              :aria-label="isMuted ? '取消全局静音' : '开启全局静音'"
+              :title="
+                isMuted
+                  ? isEn
+                    ? 'Click to light Redstone Torch (unmute all)'
+                    : '点击点亮红石火把取消全局静音'
+                  : isEn
+                    ? 'Click to turn off Redstone Torch (mute all)'
+                    : '点击熄灭红石火把开启全局静音'
+              "
+              :aria-label="
+                isMuted
+                  ? isEn
+                    ? 'Disable global mute'
+                    : '取消全局静音'
+                  : isEn
+                    ? 'Enable global mute'
+                    : '开启全局静音'
+              "
               :aria-pressed="isMuted"
               @click.stop="onToggleGlobalMute"
             >
@@ -229,12 +245,16 @@ onUnmounted(() => {
               class="mc-repeater-groove-hit"
               role="slider"
               tabindex="0"
-              aria-label="音乐播放器音量档位"
+              :aria-label="isEn ? 'Music player volume step' : '音乐播放器音量档位'"
               aria-orientation="vertical"
               :aria-valuemin="0"
               :aria-valuemax="100"
               :aria-valuenow="isMuted ? 0 : volume"
-              title="上下拖动红石火把调节音乐音量（100% / 75% / 50% / 25% / 0% 仅静音乐）"
+              :title="
+                isEn
+                  ? 'Drag Redstone Torch up/down to set music volume (100% / 75% / 50% / 25% / 0% music-only mute)'
+                  : '上下拖动红石火把调节音乐音量（100% / 75% / 50% / 25% / 0% 仅静音乐）'
+              "
               @pointerdown="onRepeaterPointerDown"
               @pointermove="onRepeaterPointerMove"
               @pointerup="onRepeaterPointerUp"
@@ -267,7 +287,15 @@ onUnmounted(() => {
                 'is-active': !isMuted && repeaterStepIndex === idx,
                 'is-zero': v === 0,
               }"
-              :title="v === 0 ? '仅将音乐播放器调至 0%，保留按钮与箱子点击音效' : `音乐音量 ${v}%`"
+              :title="
+                v === 0
+                  ? isEn
+                    ? 'Mute music player only (0%), keep button & chest SFX'
+                    : '仅将音乐播放器调至 0%，保留按钮与箱子点击音效'
+                  : isEn
+                    ? `Music volume ${v}%`
+                    : `音乐音量 ${v}%`
+              "
               data-mc-sfx="custom"
               @click="selectRepeaterStep(idx)"
             >
@@ -290,8 +318,24 @@ onUnmounted(() => {
       class="mc-screen-torch-btn"
       :class="{ 'is-lit': !isMuted }"
       data-mc-sfx="custom"
-      :title="isMuted ? '取消全局静音' : '开启全局静音'"
-      :aria-label="isMuted ? '取消全局静音' : '开启全局静音'"
+      :title="
+        isMuted
+          ? isEn
+            ? 'Disable global mute'
+            : '取消全局静音'
+          : isEn
+            ? 'Enable global mute'
+            : '开启全局静音'
+      "
+      :aria-label="
+        isMuted
+          ? isEn
+            ? 'Disable global mute'
+            : '取消全局静音'
+          : isEn
+            ? 'Enable global mute'
+            : '开启全局静音'
+      "
       @click="onToggleGlobalMute"
     >
       <span class="mc-torch-head" aria-hidden="true"></span>
@@ -306,7 +350,15 @@ onUnmounted(() => {
           'is-active': !isMuted && volume === v,
           'is-zero': v === 0,
         }"
-        :title="v === 0 ? '仅音乐静音（保留点击音效）' : `音乐音量 ${v}%`"
+        :title="
+          v === 0
+            ? isEn
+              ? 'Music-only mute (keep click SFX)'
+              : '仅音乐静音（保留点击音效）'
+            : isEn
+              ? `Music volume ${v}%`
+              : `音乐音量 ${v}%`
+        "
         data-mc-sfx="custom"
         @click="selectRepeaterStep(REPEATER_VOLUMES.length - 1 - idx)"
       >

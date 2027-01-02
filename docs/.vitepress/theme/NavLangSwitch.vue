@@ -35,11 +35,6 @@ function resolveTargetHref(toEn: boolean): string {
 
 const switchLanguage = (targetEn: boolean) => {
   if (targetEn === isEn.value) return
-  try {
-    window.localStorage.setItem('mc-wiki-lang', targetEn ? 'en' : 'zh')
-  } catch {
-    // 隐私模式忽略
-  }
   const dest = resolveTargetHref(targetEn)
   void router.go(dest)
 }

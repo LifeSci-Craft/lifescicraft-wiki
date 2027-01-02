@@ -22,7 +22,10 @@ export interface ServerStatusResult {
   tooltip: string
 }
 
-export async function fetchServerStatus(isEn = false): Promise<ServerStatusResult> {
+export async function fetchServerStatus(
+  isEn = false,
+  externalSignal?: AbortSignal,
+): Promise<ServerStatusResult> {
   if (typeof window !== 'undefined') {
     const preview = new URLSearchParams(window.location.search).get('status')
     if (preview === 'online') {
@@ -61,6 +64,14 @@ export async function fetchServerStatus(isEn = false): Promise<ServerStatusResul
   }
 
   const controller = new AbortController()
+  const onExternalAbort = () => controller.abort()
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort()
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true })
+    }
+  }
   const timer = window.setTimeout(() => controller.abort(), timeoutMs)
 
   try {
@@ -104,5 +115,6 @@ export async function fetchServerStatus(isEn = false): Promise<ServerStatusResul
     }
   } finally {
     window.clearTimeout(timer)
+    externalSignal?.removeEventListener('abort', onExternalAbort)
   }
 }

@@ -1,0 +1,523 @@
+/* ── 1. 字体、全局视觉 Token 与分区群系色 ───────────────────────────────── */
+
+/* 像素标题字体：Fusion Pixel 12px Proportional 子集（仅标题，约 5.6 KB，OFL 授权） */
+@font-face {
+  font-family: 'FusionPixelTitle';
+  src: url('/fonts/fusion-pixel-12px-title.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Minecraft 森林绿品牌色（覆盖 VitePress 默认靛蓝） */
+  --vp-c-brand-1: #2f7d52;
+  --vp-c-brand-2: #369060;
+  --vp-c-brand-3: #3fa96d;
+  --vp-c-brand-soft: rgba(47, 125, 82, 0.14);
+
+  /* 全局交互动效节奏 */
+  --mc-anim-dur: 0.28s;
+  --mc-anim-dur-hover: 0.2s;
+  --mc-anim-dur-nudge: 0.28s;
+  --mc-anim-ease: cubic-bezier(0.22, 1, 0.36, 1.12);
+  --mc-anim-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 氛围背景与毛玻璃表面 */
+  --mc-ambient: url('/covers/ambient/0_home__26.3WildernessBound.webp');
+  --mc-ambient-veil: rgba(247, 249, 248, 0.74);
+  --mc-ambient-sat: 1.18;
+  --mc-glass: rgba(255, 255, 255, 0.64);
+  --mc-glass-strong: rgba(255, 255, 255, 0.76);
+  --mc-glass-edge: rgba(255, 255, 255, 0.62);
+  --mc-glass-hairline: rgba(15, 28, 22, 0.08);
+  --mc-surface: color-mix(in srgb, var(--vp-c-bg-soft) 72%, transparent);
+  --mc-surface-strong: color-mix(in srgb, var(--vp-c-bg-soft) 84%, transparent);
+  --mc-shadow-card:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 1px 2px rgba(15, 23, 19, 0.05),
+    0 6px 20px -14px rgba(15, 23, 19, 0.18);
+
+  /* 分区群系色默认值（由 html[data-section] 动态覆盖） */
+  --mc-page-accent: var(--vp-c-brand-1);
+
+  /* 覆盖 VitePress 导航/侧边栏底色变量 */
+  --vp-nav-bg-color: var(--mc-glass-strong);
+  --vp-sidebar-bg-color: var(--mc-glass);
+  --vp-local-nav-bg-color: var(--mc-glass-strong);
+
+  /* 经验条进度（0–1） */
+  --mc-xp: 0;
+}
+
+.dark {
+  --vp-c-brand-1: #5cc98a;
+  --vp-c-brand-2: #4bb877;
+  --vp-c-brand-3: #3fa96d;
+  --vp-c-brand-soft: rgba(92, 201, 138, 0.16);
+
+  --mc-ambient-veil: rgba(18, 20, 23, 0.70);
+  --mc-ambient-sat: 1.12;
+  --mc-glass: rgba(22, 24, 28, 0.56);
+  --mc-glass-strong: rgba(22, 24, 28, 0.68);
+  --mc-glass-edge: rgba(255, 255, 255, 0.08);
+  --mc-glass-hairline: rgba(255, 255, 255, 0.07);
+  --mc-surface: color-mix(in srgb, var(--vp-c-bg-soft) 74%, transparent);
+  --mc-surface-strong: color-mix(in srgb, var(--vp-c-bg-soft) 86%, transparent);
+  --mc-shadow-card:
+    inset 0 1px 0 var(--mc-glass-edge),
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 10px 26px -14px rgba(0, 0, 0, 0.55);
+}
+
+/* 对高饱和度封面（FAQ / 客户端更新等）微降饱和并略加遮罩，避免偏色抢戏 */
+html[data-ambient-tone='vivid'] {
+  --mc-ambient-veil: rgba(247, 249, 248, 0.80);
+  --mc-ambient-sat: 0.92;
+}
+
+html.dark[data-ambient-tone='vivid'] {
+  --mc-ambient-veil: rgba(18, 20, 23, 0.77);
+  --mc-ambient-sat: 0.88;
+}
+
+/* 分区「群系色」映射：同步作用于侧边栏高亮、提示条左侧色条、H2 色条 */
+html[data-section='home']      { --mc-page-accent: #2f8f5b; }
+html[data-section='newbie']    { --mc-page-accent: #4c9a2a; }
+html[data-section='rules']     { --mc-page-accent: #9e6b3b; }
+html[data-section='features']  { --mc-page-accent: #c49218; }
+html[data-section='mods']      { --mc-page-accent: #68809c; }
+html[data-section='datapacks'] { --mc-page-accent: #a66f38; }
+html[data-section='mcdr']      { --mc-page-accent: #b87333; }
+html[data-section='commands']  { --mc-page-accent: #c94436; }
+html[data-section='faq']       { --mc-page-accent: #2884ba; }
+html[data-section='updates']   { --mc-page-accent: #865bc4; }
+html[data-section='links']     { --mc-page-accent: #229384; }
+
+html.dark[data-section='home']      { --mc-page-accent: #5cc98a; }
+html.dark[data-section='newbie']    { --mc-page-accent: #73c950; }
+html.dark[data-section='rules']     { --mc-page-accent: #cf965d; }
+html.dark[data-section='features']  { --mc-page-accent: #ecc24c; }
+html.dark[data-section='mods']      { --mc-page-accent: #9ab2cc; }
+html.dark[data-section='datapacks'] { --mc-page-accent: #d49a62; }
+html.dark[data-section='mcdr']      { --mc-page-accent: #e09c5c; }
+html.dark[data-section='commands']  { --mc-page-accent: #ef6f62; }
+html.dark[data-section='faq']       { --mc-page-accent: #62b6e8; }
+html.dark[data-section='updates']   { --mc-page-accent: #b691ec; }
+html.dark[data-section='links']     { --mc-page-accent: #4fd1c0; }
+
+/* MC 物品贴图保持像素锐度（仅作用于像素图标，避免实机截图锯齿） */
+img[src*='/icons/'],
+.mc-icon {
+  image-rendering: pixelated;
+}
+
+/* 平滑滚动（路由切换期间由 theme/index.ts 临时移除，避免切页回顶产生旧内容上滑） */
+html.mc-smooth {
+  scroll-behavior: smooth;
+}
+
+/* 固定氛围背景层：预模糊 160px 小图（每张 <1KB），零实时 blur 开销 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -40px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mc-ambient-veil), var(--mc-ambient-veil)),
+    var(--mc-ambient) center / cover no-repeat;
+  filter: saturate(var(--mc-ambient-sat));
+  transition: background-image 0.45s ease;
+}
+
+/* ── 2. 浮层真毛玻璃（导航栏、侧边栏、本地搜索弹窗、页脚） ──────────────── */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .VPSidebar,
+  .VPLocalNav,
+  .VPNavScreen,
+  .VPNavBar .content-body,
+  .VPNavBar:not(.has-sidebar):not(.home.top) {
+    -webkit-backdrop-filter: blur(18px) saturate(1.55);
+    backdrop-filter: blur(18px) saturate(1.55);
+  }
+
+  .VPNavBar:not(.has-sidebar) {
+    background-color: var(--vp-nav-bg-color);
+  }
+
+  @media (min-width: 960px) {
+    .VPNavBar.has-sidebar:not(.home.top) .content {
+      background-color: var(--vp-nav-bg-color);
+      -webkit-backdrop-filter: blur(18px) saturate(1.55);
+      backdrop-filter: blur(18px) saturate(1.55);
+    }
+
+    .VPNavBar.has-sidebar:not(.home.top) .content-body {
+      background-color: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .VPNavBar.has-sidebar .title {
+      background-color: transparent;
+    }
+  }
+
+  .VPLocalSearchBox .backdrop {
+    -webkit-backdrop-filter: blur(12px) saturate(1.25);
+    backdrop-filter: blur(12px) saturate(1.25);
+    background: rgba(12, 16, 14, 0.46) !important;
+  }
+
+  .VPLocalSearchBox .shell {
+    background: color-mix(in srgb, var(--vp-c-bg-soft) 84%, transparent) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+    border: 1px solid var(--mc-glass-edge);
+    box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.42);
+  }
+
+  .mc-lightbox {
+    background: rgba(8, 12, 10, 0.74);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+  }
+}
+
+.VPSidebar {
+  border-right: 1px solid var(--mc-glass-hairline);
+}
+
+.VPNavBar .divider-line {
+  background-color: var(--mc-glass-hairline) !important;
+}
+
+.VPDoc .aside-curtain {
+  display: none;
+}
+
+.VPNavBar:not(.has-sidebar) .VPNavBarTitle .title {
+  padding-right: 16px;
+}
+
+.VPFooter {
+  background: var(--mc-glass) !important;
+  border-top: 1px solid var(--mc-glass-hairline) !important;
+  padding: 24px 20px !important;
+}
+
+.VPFooter .message,
+.VPFooter .copyright {
+  font-size: 12.5px !important;
+  line-height: 1.65 !important;
+  color: var(--vp-c-text-2) !important;
+}
+
+/* ── 3. 侧边栏与目录：群系色高亮、18 枚 MC 像素图标与拨轮交互 ───────────── */
+.VPSidebar .VPSidebarItem.level-0.is-active > .item .link > .text,
+.VPSidebar .VPSidebarItem.level-1.is-active > .item .link > .text,
+.VPSidebar .VPSidebarItem.level-2.is-active > .item .link > .text,
+.VPSidebar .VPSidebarItem.level-3.is-active > .item .link > .text,
+.VPSidebar .VPSidebarItem.level-1.is-active > .item > .link:hover > .text,
+.VPSidebar .VPSidebarItem.level-2.is-active > .item > .link:hover > .text {
+  color: var(--mc-page-accent);
+  font-weight: 600;
+}
+
+.VPSidebar .VPSidebarItem.level-0.is-active > .item > .indicator,
+.VPSidebar .VPSidebarItem.level-1.is-active > .item > .indicator,
+.VPSidebar .VPSidebarItem.level-2.is-active > .item > .indicator,
+.VPSidebar .VPSidebarItem.level-3.is-active > .item > .indicator,
+.outline-marker {
+  background-color: var(--mc-page-accent);
+}
+
+.VPDocAsideOutline .outline-link.active,
+.VPDocAsideOutline .outline-link:hover {
+  color: var(--mc-page-accent);
+}
+
+/* 侧边栏像素图标（同时匹配默认中文 / 与英文 /en/ 路由） */
+.VPSidebar .VPSidebarItem .text {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.VPSidebar .VPSidebarItem .text::before {
+  content: '';
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  background: center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+.VPSidebar a:is([href='/'], [href='/en/']) .text::before {
+  background-image: url('/icons/item__knowledge_book.png');
+}
+.VPSidebar a[href$='/guide/newbie'] .text::before {
+  background-image: url('/icons/item__map.png');
+}
+.VPSidebar a[href$='/guide/rules'] .text::before {
+  background-image: url('/icons/item__written_book.png');
+}
+.VPSidebar a[href$='/guide/faq'] .text::before {
+  background-image: url('/icons/item__bell.png');
+}
+.VPSidebar a[href$='/features/'] .text::before {
+  background-image: url('/icons/item__golden_apple.png');
+}
+.VPSidebar a[href$='/commands'] .text::before {
+  background-image: url('/icons/block__redstone_torch.png');
+}
+.VPSidebar a[href$='/updates/server'] .text::before {
+  background-image: url('/icons/item__oak_sign.png');
+}
+.VPSidebar a[href$='/updates/client'] .text::before {
+  background-image: url('/icons/item__clock_00.png');
+}
+.VPSidebar a[href$='/links'] .text::before {
+  background-image: url('/icons/item__recovery_compass_00.png');
+}
+.VPSidebar a[href$='/features/mods'] .text::before {
+  background-image: url('/icons/item__iron_pickaxe.png');
+}
+.VPSidebar a[href$='/features/datapacks'] .text::before {
+  background-image: url('/icons/item__bundle.png');
+}
+.VPSidebar a[href$='/features/mcdr'] .text::before {
+  background-image: url('/icons/block__command_block_side.png');
+}
+.VPSidebar a[href$='/commands/basic'] .text::before {
+  background-image: url('/icons/block__command_block_front.png');
+}
+.VPSidebar a[href$='/commands/mcdr'] .text::before {
+  background-image: url('/icons/block__command_block_side.png');
+}
+
+/* 分组标题图标：靠组内标志性链接定位 */
+.VPSidebar .group:has(a[href$='/guide/newbie']) .VPSidebarItem.level-0 > .item > .text::before {
+  background-image: url('/icons/item__compass_00.png');
+  width: 1.15em;
+  height: 1.15em;
+}
+.VPSidebar .group:has(a[href$='/commands']) .VPSidebarItem.level-0 > .item > .text::before {
+  background-image: url('/icons/block__command_block_front.png');
+  width: 1.15em;
+  height: 1.15em;
+}
+.VPSidebar .group:has(a[href$='/updates/server']) .VPSidebarItem.level-0 > .item > .text::before {
+  background-image: url('/icons/item__bundle.png');
+  width: 1.15em;
+  height: 1.15em;
+}
+.VPSidebar .group:has(a[href$='/links']) .VPSidebarItem.level-0 > .item > .text::before {
+  background-image: url('/icons/item__ender_eye.png');
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* 右侧「本页目录」拨轮基础过渡 */
+.VPDocAsideOutline .content {
+  padding-right: 12px;
+}
+
+.VPDocAsideOutline .VPDocOutlineItem > li {
+  transition: transform var(--mc-anim-dur-hover) var(--mc-anim-ease-soft);
+}
+
+/* 左侧边栏「文件从文件夹抽出」放大聚焦 + 邻项淡化，以及右侧目录拨轮 */
+@media (hover: hover) and (pointer: fine) {
+  .VPSidebar .VPSidebarItem.is-link > .item {
+    position: relative;
+    border-radius: 7px;
+    padding: 0 8px;
+    margin: 0 -8px;
+    transform-origin: left center;
+    transition:
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      background-color 0.18s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .VPSidebar .nav:has(.VPSidebarItem.is-link > .item:hover)
+    .VPSidebarItem.is-link
+    > .item:not(:hover) {
+    opacity: 0.42;
+  }
+
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(> .item:hover)
+    + .VPSidebarItem.is-link
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(
+      + .VPSidebarItem.is-link > .item:hover
+    )
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(> .item:hover)
+    > .items
+    > .VPSidebarItem.is-link:first-child
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(
+      > .items > .VPSidebarItem.is-link:first-child > .item:hover
+    )
+    > .item:not(:hover) {
+    opacity: 0.72;
+    transform: translateX(4px);
+  }
+
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(> .item:hover)
+    + .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed)
+    + .VPSidebarItem.is-link
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed):has(
+      + .VPSidebarItem.is-link:is(:not(.collapsible), .collapsed)
+        + .VPSidebarItem.is-link
+        > .item:hover
+    )
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(> .item:hover)
+    > .items
+    > .VPSidebarItem.is-link:nth-child(2)
+    > .item:not(:hover),
+  .VPSidebar
+    .VPSidebarItem.is-link.collapsible:not(.collapsed):has(
+      > .items > .VPSidebarItem.is-link:nth-child(2) > .item:hover
+    )
+    > .item:not(:hover) {
+    opacity: 0.56;
+    transform: translateX(2px);
+  }
+
+  .VPSidebar .VPSidebarItem.is-link > .item:hover {
+    opacity: 1;
+    z-index: 4;
+    transform: translateX(10px) scale(1.06);
+    background: color-mix(in srgb, var(--mc-page-accent) 12%, var(--vp-c-bg-soft));
+    box-shadow:
+      inset 3px 0 0 var(--mc-page-accent),
+      0 6px 18px -10px rgba(0, 0, 0, 0.42);
+  }
+
+  .VPSidebar .VPSidebarItem.is-link > .item:hover .text {
+    color: var(--vp-c-text-1);
+    font-weight: 600;
+  }
+
+  /* 右侧「本页目录」整数像素右移弧线 */
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover {
+    transform: translateX(4px);
+  }
+
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li,
+  .VPDocAsideOutline .VPDocOutlineItem > li:has(+ li:hover) {
+    transform: translateX(2px);
+  }
+
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li > a,
+  .VPDocAsideOutline .VPDocOutlineItem > li:has(+ li:hover) > a {
+    color: var(--vp-c-text-1);
+  }
+
+  .VPDocAsideOutline .VPDocOutlineItem > li:hover + li + li,
+  .VPDocAsideOutline .VPDocOutlineItem > li:has(+ li + li:hover) {
+    transform: translateX(1px);
+  }
+}
+
+/* ── 4. 右上角红石灯主题切换按钮 & View Transitions 圆形扩散 ─────────────── */
+html button.VPSwitch.VPSwitchAppearance {
+  width: 46px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(180, 128, 44, 0.45);
+  background: linear-gradient(90deg, rgba(255, 224, 152, 0.48), rgba(242, 198, 114, 0.24));
+  box-shadow: inset 0 1px 2px rgba(120, 74, 18, 0.16);
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+html.dark button.VPSwitch.VPSwitchAppearance {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(90deg, rgba(28, 22, 19, 0.65), rgba(46, 35, 29, 0.85));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+html button.VPSwitch.VPSwitchAppearance:hover {
+  border-color: #d9942a;
+}
+
+html.dark button.VPSwitch.VPSwitchAppearance:hover {
+  border-color: color-mix(in srgb, var(--mc-page-accent) 70%, #d9942a);
+}
+
+html button.VPSwitch.VPSwitchAppearance > .check {
+  top: 1px;
+  left: 1px;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  background-color: transparent;
+  box-shadow:
+    0 0 9px rgba(246, 179, 66, 0.78),
+    0 1px 2px rgba(0, 0, 0, 0.28);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease !important;
+}
+
+html.dark button.VPSwitch.VPSwitchAppearance > .check {
+  transform: translateX(22px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+html button.VPSwitch.VPSwitchAppearance > .check > .icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+html button.VPSwitch.VPSwitchAppearance > .check > .icon > .vpi-sun,
+html button.VPSwitch.VPSwitchAppearance > .check > .icon > .vpi-moon {
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  -webkit-mask: none;
+  mask: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  transition: opacity 0.22s ease !important;
+}
+
+html button.VPSwitch.VPSwitchAppearance > .check > .icon > .vpi-sun {
+  background-image: url('/icons/block__redstone_lamp_on.png');
+}
+
+html button.VPSwitch.VPSwitchAppearance > .check > .icon > .vpi-moon {
+  background-image: url('/icons/block__redstone_lamp.png');
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}

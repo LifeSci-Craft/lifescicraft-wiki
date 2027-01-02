@@ -387,7 +387,7 @@ const onDragEndJukebox = (e: DragEvent) => {
       ]"
       :style="{ '--disc-accent': trackAccent }"
       role="region"
-      aria-label="Minecraft 唱片机播放器"
+      :aria-label="isEn ? 'Minecraft Jukebox Player' : 'Minecraft 唱片机播放器'"
       @dragover="onDragOverPlayer"
       @dragleave="onDragLeavePlayer"
       @drop="onDropOnPlayer"
@@ -398,7 +398,11 @@ const onDragEndJukebox = (e: DragEvent) => {
         class="mc-jukebox-btn"
         :class="{ 'is-draggable': !!currentTrack }"
         :draggable="!!currentTrack"
-        :title="`${displayTitle} — ${displayArtist}（${trackCounter} · ${statusLabel}）\n${playBtnTitle}`"
+        :title="
+          isEn
+            ? `${displayTitle} — ${displayArtist} (${trackCounter} · ${statusLabel})\n${playBtnTitle}`
+            : `${displayTitle} — ${displayArtist}（${trackCounter} · ${statusLabel}）\n${playBtnTitle}`
+        "
         :aria-label="playBtnTitle"
         :aria-pressed="isPlaying"
         @click="togglePlay"
@@ -478,7 +482,11 @@ const onDragEndJukebox = (e: DragEvent) => {
         <div class="mc-music-main">
           <div
             class="mc-music-meta"
-            :title="`${displayTitle} - ${displayArtist} - ${statusLabel}（${trackCounter}）`"
+            :title="
+              isEn
+                ? `${displayTitle} - ${displayArtist} - ${statusLabel} (${trackCounter})`
+                : `${displayTitle} - ${displayArtist} - ${statusLabel}（${trackCounter}）`
+            "
           >
             <span class="mc-music-title">{{ displayTitle }}</span>
             <span class="mc-music-sep" aria-hidden="true">-</span>
@@ -539,7 +547,7 @@ const onDragEndJukebox = (e: DragEvent) => {
             role="slider"
             :tabindex="canSeek ? 0 : -1"
             data-mc-sfx="custom"
-            aria-label="音乐播放进度"
+            :aria-label="isEn ? 'Music playback progress' : '音乐播放进度'"
             :aria-valuemin="0"
             :aria-valuemax="Math.round(duration)"
             :aria-valuenow="Math.round(currentTime)"

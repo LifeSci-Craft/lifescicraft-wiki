@@ -30,6 +30,17 @@ const getTrack = (id: string | null): McTrack | null => (id ? TRACK_BY_ID[id] ||
 
 const syncPanelPosition = () => {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
+  const screenBtn = document.querySelector('.mc-chest-btn.is-screen')
+  if (screenBtn instanceof HTMLElement) {
+    const sr = screenBtn.getBoundingClientRect()
+    if (sr.width > 0 && sr.height > 0) {
+      const estPanelH = 236
+      const maxTop = Math.max(68, window.innerHeight - estPanelH - 12)
+      const top = Math.min(maxTop, Math.max(68, Math.round(sr.bottom + 8)))
+      panelPos.value = { top, right: 12 }
+      return
+    }
+  }
   const btn = document.querySelector('.mc-chest-btn.is-nav')
   if (btn instanceof HTMLElement) {
     const r = btn.getBoundingClientRect()
@@ -41,6 +52,12 @@ const syncPanelPosition = () => {
     }
   }
   panelPos.value = { top: 70, right: 16 }
+}
+
+const closeChestPanel = () => {
+  hoveredTrack.value = null
+  toggleChest(false)
+  playMcChestSound('close')
 }
 
 watch(chestOpen, (open) => {
@@ -146,9 +163,7 @@ const onClickChestSlot = (slotIdx: number, trackId: string | null) => {
 
 const onKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape' && chestOpen.value) {
-    hoveredTrack.value = null
-    toggleChest(false)
-    playMcChestSound('close')
+    closeChestPanel()
   }
 }
 
@@ -172,15 +187,27 @@ onUnmounted(() => {
         :class="{ 'is-jukebox-dragging': activeDrag?.kind === 'jukebox' }"
         :style="{ top: `${panelPos.top}px`, right: `${panelPos.right}px` }"
         role="region"
-        aria-label="Minecraft 唱片箱"
+        :aria-label="isEn ? 'Minecraft Disc Chest' : 'Minecraft 唱片箱'"
         @dragover.prevent
         @drop="onDropChestPanel"
       >
         <div class="mc-gui-section-label">
           <span>{{ isEn ? 'Disc Chest' : '唱片箱' }}</span>
-          <span class="mc-gui-section-hint">
-            {{ isEn ? 'Drag to jukebox · Drag out to pause' : '拖至上方唱片机播放 · 拖出唱片机暂停' }}
-          </span>
+          <div class="mc-gui-section-right">
+            <span class="mc-gui-section-hint">
+              {{ isEn ? 'Drag to jukebox · Drag out to pause' : '拖至上方唱片机播放 · 拖出唱片机暂停' }}
+            </span>
+            <button
+              type="button"
+              class="mc-gui-close-btn"
+              data-mc-sfx="custom"
+              :title="isEn ? 'Close Disc Chest' : '关闭唱片箱'"
+              :aria-label="isEn ? 'Close Disc Chest' : '关闭唱片箱'"
+              @click="closeChestPanel"
+            >
+              ×
+            </button>
+          </div>
         </div>
 
         <div class="mc-gui-grid">
@@ -196,7 +223,13 @@ onUnmounted(() => {
             }"
             :role="slotTrackId ? 'button' : undefined"
             :tabindex="slotTrackId ? 0 : -1"
-            :aria-label="getTrack(slotTrackId) ? `${getTrack(slotTrackId)!.artist} - ${getTrack(slotTrackId)!.title}` : '空槽位'"
+            :aria-label="
+              getTrack(slotTrackId)
+                ? `${getTrack(slotTrackId)!.artist} - ${getTrack(slotTrackId)!.title}`
+                : isEn
+                  ? 'Empty slot'
+                  : '空槽位'
+            "
             @dragover="onDragOverSlot(idx, $event)"
             @dragleave="onDragLeaveSlot(idx)"
             @drop.stop="onDropSlot(idx, $event)"

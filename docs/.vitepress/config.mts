@@ -1,8 +1,6 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
-  title: 'LifeSci-Craft',
-  description: 'LifeSci-Craft 服务器 Wiki — 玩法说明、服务器规则与常见问题',
   // ⚠ 部署路径，两种情况二选一，配错会导致 CSS 与图片全部 404：
   //   · 已绑自定义域名（wiki.pau1am.xyz）→ '/'   ← 当前设置
   //   · 走默认 GitHub Pages 地址（lifesci-craft.github.io/lifescicraft-wiki/）→ 改成 '/lifescicraft-wiki/'
@@ -25,8 +23,6 @@ export default defineConfig({
       title: 'LifeSci-Craft',
       description: 'LifeSci-Craft 服务器 Wiki — 玩法说明、服务器规则与常见问题',
       themeConfig: {
-        siteTitle: 'LifeSci-Craft Wiki',
-        nav: [],
         sidebar: [
           {
             text: '开始游玩',
@@ -94,8 +90,6 @@ export default defineConfig({
       title: 'LifeSci-Craft',
       description: 'LifeSci-Craft Server Wiki — Getting Started, Rules, Features, Commands & Updates',
       themeConfig: {
-        siteTitle: 'LifeSci-Craft Wiki',
-        nav: [],
         sidebar: [
           {
             text: 'Getting Started',
@@ -164,11 +158,6 @@ export default defineConfig({
 
     // 顶部快捷导航已由左侧栏完整覆盖，此处留空以腾出空间放置唱片机音乐播放器
     nav: [],
-
-    /*
-     * 本页目录只收 h2（切勿改为 [2, 3]，避免把折叠块内的 h3 收入目录导致高亮错乱）。
-     */
-    outline: { level: [2, 2], label: '本页目录' },
 
     search: {
       provider: 'local',
