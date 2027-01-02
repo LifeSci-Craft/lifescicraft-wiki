@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useData } from 'vitepress'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   activeDrag,
@@ -37,6 +38,9 @@ import { playMcChestSound, playMcClickSound } from './mcSound'
 defineProps<{
   variant?: 'nav' | 'screen'
 }>()
+
+const { lang } = useData()
+const isEn = computed(() => lang.value.toLowerCase().startsWith('en'))
 
 const playerRef = ref<HTMLElement | null>(null)
 const progressTrackRef = ref<HTMLElement | null>(null)
@@ -179,26 +183,34 @@ onUnmounted(() => {
 })
 
 const statusLabel = computed(() => {
-  if (!hasDiscInJukebox.value) return '空槽'
-  if (isMuted.value) return '全局静音'
-  if (volume.value === 0) return '音乐静音'
-  if (isPlaying.value) return '正在播放'
-  if (awaitingGesture.value) return '点击起播'
-  return '已暂停'
+  if (!hasDiscInJukebox.value) return isEn.value ? 'Empty' : '空槽'
+  if (isMuted.value) return isEn.value ? 'Muted' : '全局静音'
+  if (volume.value === 0) return isEn.value ? 'BGM 0%' : '音乐静音'
+  if (isPlaying.value) return isEn.value ? 'Playing' : '正在播放'
+  if (awaitingGesture.value) return isEn.value ? 'Click to play' : '点击起播'
+  return isEn.value ? 'Paused' : '已暂停'
 })
 
-const displayTitle = computed(() => currentTrack.value?.title || '未放入唱片')
-const displayArtist = computed(() => currentTrack.value?.artist || '拖入唱片播放')
+const displayTitle = computed(() => currentTrack.value?.title || (isEn.value ? 'No Disc' : '未放入唱片'))
+const displayArtist = computed(() => currentTrack.value?.artist || (isEn.value ? 'Drag a disc' : '拖入唱片播放'))
 const trackAccent = computed(() => currentTrack.value?.accent || '#8c6a4a')
 const trackCounter = computed(() =>
   hasDiscInJukebox.value ? `${trackIndex.value + 1}/${MC_TRACKS.length}` : `0/${MC_TRACKS.length}`,
 )
 
 const playBtnTitle = computed(() => {
-  if (!hasDiscInJukebox.value) return '将下方箱子里的唱片拖入此处，或点击放入播放'
+  if (!hasDiscInJukebox.value) {
+    return isEn.value
+      ? 'Drag a disc from the chest here, or click to insert & play'
+      : '将下方箱子里的唱片拖入此处，或点击放入播放'
+  }
   return isPlaying.value
-    ? '点击暂停，或将唱片拖出唱片机放回箱子'
-    : '点击继续播放，或将唱片拖出唱片机放回箱子'
+    ? isEn.value
+      ? 'Click to pause, or drag the disc out to return it to the chest'
+      : '点击暂停，或将唱片拖出唱片机放回箱子'
+    : isEn.value
+      ? 'Click to resume, or drag the disc out to return it to the chest'
+      : '点击继续播放，或将唱片拖出唱片机放回箱子'
 })
 
 const onToggleChest = () => {
@@ -479,8 +491,8 @@ const onDragEndJukebox = (e: DragEvent) => {
             <button
               type="button"
               class="mc-music-ctrl prev"
-              title="上一首"
-              aria-label="上一首"
+              :title="isEn ? 'Previous track' : '上一首'"
+              :aria-label="isEn ? 'Previous track' : '上一首'"
               @click="prevTrackAnimated"
             >
               <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
@@ -505,8 +517,8 @@ const onDragEndJukebox = (e: DragEvent) => {
             <button
               type="button"
               class="mc-music-ctrl next"
-              title="下一首"
-              aria-label="下一首"
+              :title="isEn ? 'Next track' : '下一首'"
+              :aria-label="isEn ? 'Next track' : '下一首'"
               @click="nextTrackAnimated"
             >
               <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
@@ -533,7 +545,15 @@ const onDragEndJukebox = (e: DragEvent) => {
             :aria-valuenow="Math.round(currentTime)"
             :aria-valuetext="timeDisplay"
             :aria-disabled="!canSeek"
-            :title="canSeek ? `拖动或点击调节播放进度（${timeDisplay}）` : '放入唱片后可调节播放进度'"
+            :title="
+              canSeek
+                ? isEn
+                  ? `Drag or click to seek (${timeDisplay})`
+                  : `拖动或点击调节播放进度（${timeDisplay}）`
+                : isEn
+                  ? 'Insert a disc to scrub progress'
+                  : '放入唱片后可调节播放进度'
+            "
             @pointerdown="onSeekPointerDown"
             @pointermove="onSeekPointerMove"
             @pointerup="onSeekPointerUp"
@@ -563,8 +583,16 @@ const onDragEndJukebox = (e: DragEvent) => {
       :class="[variant === 'screen' ? 'is-screen' : 'is-nav', { 'is-open': chestOpen || chestPeekOpen }]"
       data-mc-sfx="custom"
       :aria-expanded="chestOpen"
-      :title="chestOpen ? '关闭唱片箱' : `打开唱片箱（共 ${MC_TRACKS.length} 张唱片）`"
-      aria-label="开关 Minecraft 唱片箱"
+      :title="
+        chestOpen
+          ? isEn
+            ? 'Close Disc Chest'
+            : '关闭唱片箱'
+          : isEn
+            ? `Open Disc Chest (${MC_TRACKS.length} discs)`
+            : `打开唱片箱（共 ${MC_TRACKS.length} 张唱片）`
+      "
+      :aria-label="isEn ? 'Toggle Minecraft Disc Chest' : '开关 Minecraft 唱片箱'"
       @click="onToggleChest"
     >
       <span class="mc-chest-sprite" :class="{ 'is-open': chestOpen || chestPeekOpen }" aria-hidden="true">
@@ -573,7 +601,15 @@ const onDragEndJukebox = (e: DragEvent) => {
         <img src="/icons/music/chest_front_lid.png" alt="" width="22" height="22" class="mc-chest-layer lid-closed" />
       </span>
       <span v-if="variant === 'screen'" class="mc-chest-label">
-        {{ chestOpen ? '关闭唱片箱' : `打开唱片箱（${MC_TRACKS.length} 张唱片）` }}
+        {{
+          chestOpen
+            ? isEn
+              ? 'Close Disc Chest'
+              : '关闭唱片箱'
+            : isEn
+              ? `Open Disc Chest (${MC_TRACKS.length} discs)`
+              : `打开唱片箱（${MC_TRACKS.length} 张唱片）`
+        }}
       </span>
     </button>
   </div>

@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { useRoute } from 'vitepress'
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useData, useRoute } from 'vitepress'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
+const { lang } = useData()
 const route = useRoute()
 const total = ref(0)
 const openCount = ref(0)
+
+const isEn = computed(() => lang.value.toLowerCase().startsWith('en'))
 
 const getDetails = (): HTMLDetailsElement[] => {
   if (typeof document === 'undefined') return []
@@ -49,9 +52,19 @@ onUnmounted(() => {
 
 <template>
   <div v-if="total > 1" class="mc-expand-bar">
-    <span class="mc-expand-count">已展开 {{ openCount }} / {{ total }} 项</span>
+    <span class="mc-expand-count">
+      {{ isEn ? `Expanded ${openCount} / ${total}` : `已展开 ${openCount} / ${total} 项` }}
+    </span>
     <button type="button" class="mc-expand-btn" @click="toggleAll">
-      {{ openCount < total ? '展开全部' : '收起全部' }}
+      {{
+        openCount < total
+          ? isEn
+            ? 'Expand all'
+            : '展开全部'
+          : isEn
+            ? 'Collapse all'
+            : '收起全部'
+      }}
     </button>
   </div>
 </template>

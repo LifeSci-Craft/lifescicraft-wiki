@@ -691,85 +691,85 @@ details > *:not(summary):last-child {
   image-rendering: pixelated;
 }
 
-/* 链接项图标 */
-.VPSidebar a[href='/'] .text::before {
+/* 链接项图标（同时兼容中文根路径 / 与英文 /en/） */
+.VPSidebar a:is([href='/'], [href='/en/']) .text::before {
   background-image: url('/icons/item__knowledge_book.png');
 }
 
-.VPSidebar a[href='/guide/newbie'] .text::before {
+.VPSidebar a[href$='/guide/newbie'] .text::before {
   background-image: url('/icons/item__map.png');
 }
 
-.VPSidebar a[href='/guide/rules'] .text::before {
+.VPSidebar a[href$='/guide/rules'] .text::before {
   background-image: url('/icons/item__written_book.png');
 }
 
-.VPSidebar a[href='/guide/faq'] .text::before {
+.VPSidebar a[href$='/guide/faq'] .text::before {
   background-image: url('/icons/item__bell.png');
 }
 
-.VPSidebar a[href='/features/'] .text::before {
+.VPSidebar a[href$='/features/'] .text::before {
   background-image: url('/icons/item__golden_apple.png');
 }
 
-.VPSidebar a[href='/commands'] .text::before {
+.VPSidebar a[href$='/commands'] .text::before {
   background-image: url('/icons/block__redstone_torch.png');
 }
 
-.VPSidebar a[href='/updates/server'] .text::before {
+.VPSidebar a[href$='/updates/server'] .text::before {
   background-image: url('/icons/item__oak_sign.png');
 }
 
-.VPSidebar a[href='/updates/client'] .text::before {
+.VPSidebar a[href$='/updates/client'] .text::before {
   background-image: url('/icons/item__clock_00.png');
 }
 
-.VPSidebar a[href='/links'] .text::before {
+.VPSidebar a[href$='/links'] .text::before {
   background-image: url('/icons/item__recovery_compass_00.png');
 }
 
 /* 「特殊功能」下的三个二级页面 */
-.VPSidebar a[href='/features/mods'] .text::before {
+.VPSidebar a[href$='/features/mods'] .text::before {
   background-image: url('/icons/item__iron_pickaxe.png');
 }
 
-.VPSidebar a[href='/features/datapacks'] .text::before {
+.VPSidebar a[href$='/features/datapacks'] .text::before {
   background-image: url('/icons/item__bundle.png');
 }
 
-.VPSidebar a[href='/features/mcdr'] .text::before {
+.VPSidebar a[href$='/features/mcdr'] .text::before {
   background-image: url('/icons/block__command_block_side.png');
 }
 
 /* 「常用指令」下的二级页面 —— MCDR 相关命令沿用站点统一的 MCDR 标识（命令方块·侧） */
-.VPSidebar a[href='/commands/basic'] .text::before {
+.VPSidebar a[href$='/commands/basic'] .text::before {
   background-image: url('/icons/block__command_block_front.png');
 }
 
-.VPSidebar a[href='/commands/mcdr'] .text::before {
+.VPSidebar a[href$='/commands/mcdr'] .text::before {
   background-image: url('/icons/block__command_block_side.png');
 }
 
 /* 分组标题图标：靠组内标志性链接定位，调整分组顺序也不会错位 */
-.VPSidebar .group:has(a[href='/guide/newbie']) .VPSidebarItem.level-0 > .item > .text::before {
+.VPSidebar .group:has(a[href$='/guide/newbie']) .VPSidebarItem.level-0 > .item > .text::before {
   background-image: url('/icons/item__compass_00.png');
   width: 1.15em;
   height: 1.15em;
 }
 
-.VPSidebar .group:has(a[href='/commands']) .VPSidebarItem.level-0 > .item > .text::before {
+.VPSidebar .group:has(a[href$='/commands']) .VPSidebarItem.level-0 > .item > .text::before {
   background-image: url('/icons/block__command_block_front.png');
   width: 1.15em;
   height: 1.15em;
 }
 
-.VPSidebar .group:has(a[href='/updates/server']) .VPSidebarItem.level-0 > .item > .text::before {
+.VPSidebar .group:has(a[href$='/updates/server']) .VPSidebarItem.level-0 > .item > .text::before {
   background-image: url('/icons/item__bundle.png');
   width: 1.15em;
   height: 1.15em;
 }
 
-.VPSidebar .group:has(a[href='/links']) .VPSidebarItem.level-0 > .item > .text::before {
+.VPSidebar .group:has(a[href$='/links']) .VPSidebarItem.level-0 > .item > .text::before {
   background-image: url('/icons/item__ender_eye.png');
   width: 1.15em;
   height: 1.15em;

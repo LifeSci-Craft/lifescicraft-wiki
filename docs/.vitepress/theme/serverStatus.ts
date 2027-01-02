@@ -22,29 +22,31 @@ export interface ServerStatusResult {
   tooltip: string
 }
 
-export async function fetchServerStatus(): Promise<ServerStatusResult> {
+export async function fetchServerStatus(isEn = false): Promise<ServerStatusResult> {
   if (typeof window !== 'undefined') {
     const preview = new URLSearchParams(window.location.search).get('status')
     if (preview === 'online') {
       return {
         state: 'online',
         players: 4,
-        label: '在线',
-        tooltip: '预览模式：模拟服务器在线（4 人在线）',
+        label: isEn ? 'Online' : '在线',
+        tooltip: isEn
+          ? 'Preview mode: simulated online (4 players)'
+          : '预览模式：模拟服务器在线（4 人在线）',
       }
     }
     if (preview === 'offline') {
       return {
         state: 'offline',
-        label: '离线',
-        tooltip: '预览模式：模拟服务器离线',
+        label: isEn ? 'Offline' : '离线',
+        tooltip: isEn ? 'Preview mode: simulated offline' : '预览模式：模拟服务器离线',
       }
     }
     if (preview === 'checking') {
       return {
         state: 'checking',
-        label: '检测中',
-        tooltip: '预览模式：模拟状态检测中',
+        label: isEn ? 'Checking' : '检测中',
+        tooltip: isEn ? 'Preview mode: simulated checking' : '预览模式：模拟状态检测中',
       }
     }
   }
@@ -53,8 +55,8 @@ export async function fetchServerStatus(): Promise<ServerStatusResult> {
   if (!endpoint) {
     return {
       state: 'unconfigured',
-      label: '待配置',
-      tooltip: '尚未配置服务器状态检测接口。',
+      label: isEn ? 'Not configured' : '待配置',
+      tooltip: isEn ? 'Server status endpoint is not configured.' : '尚未配置服务器状态检测接口。',
     }
   }
 
@@ -76,23 +78,29 @@ export async function fetchServerStatus(): Promise<ServerStatusResult> {
       return {
         state: 'online',
         players: typeof count === 'number' ? count : undefined,
-        label: '在线',
+        label: isEn ? 'Online' : '在线',
         tooltip:
           typeof count === 'number'
-            ? `服务器运行中（当前 ${count} 人在线 · 约 5 分钟缓存）`
-            : '服务器运行中（约 5 分钟缓存）',
+            ? isEn
+              ? `Server online (${count} player${count === 1 ? '' : 's'} online · ~5 min cache)`
+              : `服务器运行中（当前 ${count} 人在线 · 约 5 分钟缓存）`
+            : isEn
+              ? 'Server online (~5 min cache)'
+              : '服务器运行中（约 5 分钟缓存）',
       }
     }
     return {
       state: 'offline',
-      label: '离线',
-      tooltip: '服务器当前未开启或正在维护（约 5 分钟缓存）',
+      label: isEn ? 'Offline' : '离线',
+      tooltip: isEn
+        ? 'Server is currently offline or under maintenance (~5 min cache)'
+        : '服务器当前未开启或正在维护（约 5 分钟缓存）',
     }
   } catch {
     return {
       state: 'offline',
-      label: '无法连接',
-      tooltip: '状态接口请求失败，请稍后重试',
+      label: isEn ? 'Unreachable' : '无法连接',
+      tooltip: isEn ? 'Failed to fetch status, please try again later' : '状态接口请求失败，请稍后重试',
     }
   } finally {
     window.clearTimeout(timer)

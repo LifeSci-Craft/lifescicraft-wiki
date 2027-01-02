@@ -18,17 +18,19 @@
  */
 import { useData, useRouter } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import { nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { fetchServerStatus, SERVER_STATUS_CONFIG } from './serverStatus'
 import { installMcClickSound } from './mcSound'
 import RankAsideCard from './RankAsideCard.vue'
 import NavMusicPlayer from './NavMusicPlayer.vue'
 import NavMuteSwitch from './NavMuteSwitch.vue'
+import NavLangSwitch from './NavLangSwitch.vue'
 import JukeboxChestModal from './JukeboxChestModal.vue'
 
 const { Layout } = DefaultTheme
 const { route } = useRouter()
-const { isDark, frontmatter } = useData()
+const { isDark, frontmatter, lang } = useData()
+const isEn = computed(() => lang.value.toLowerCase().startsWith('en'))
 
 /* 始终指向唯一真实正文容器，避免命中活塞转场浮层里的旧页面克隆 */
 const getDocRoot = () =>
@@ -162,17 +164,18 @@ const VIVID_COVERS = new Set([
 ])
 
 const resolveSection = (path) => {
-  if (!path || path === '/') return 'home'
-  if (path.startsWith('/guide/newbie')) return 'newbie'
-  if (path.startsWith('/guide/rules')) return 'rules'
-  if (path.startsWith('/guide/faq')) return 'faq'
-  if (path.startsWith('/features/mods')) return 'mods'
-  if (path.startsWith('/features/datapacks')) return 'datapacks'
-  if (path.startsWith('/features/mcdr')) return 'mcdr'
-  if (path.startsWith('/features')) return 'features'
-  if (path.startsWith('/commands')) return 'commands'
-  if (path.startsWith('/updates')) return 'updates'
-  if (path.startsWith('/links')) return 'links'
+  const normalized = (path || '/').replace(/^\/en(?=\/|$)/, '') || '/'
+  if (!normalized || normalized === '/') return 'home'
+  if (normalized.startsWith('/guide/newbie')) return 'newbie'
+  if (normalized.startsWith('/guide/rules')) return 'rules'
+  if (normalized.startsWith('/guide/faq')) return 'faq'
+  if (normalized.startsWith('/features/mods')) return 'mods'
+  if (normalized.startsWith('/features/datapacks')) return 'datapacks'
+  if (normalized.startsWith('/features/mcdr')) return 'mcdr'
+  if (normalized.startsWith('/features')) return 'features'
+  if (normalized.startsWith('/commands')) return 'commands'
+  if (normalized.startsWith('/updates')) return 'updates'
+  if (normalized.startsWith('/links')) return 'links'
   return 'home'
 }
 
@@ -584,7 +587,12 @@ const applyServerStatus = (result) => {
   if (!(pill instanceof HTMLElement)) return
   pill.dataset.status = result.state
   pill.setAttribute('title', result.tooltip)
-  pill.setAttribute('aria-label', `服务器状态：${result.label}。${result.tooltip}`)
+  pill.setAttribute(
+    'aria-label',
+    isEn.value
+      ? `Server status: ${result.label}. ${result.tooltip}`
+      : `服务器状态：${result.label}。${result.tooltip}`,
+  )
 }
 
 const refreshServerStatus = async () => {
@@ -593,7 +601,7 @@ const refreshServerStatus = async () => {
   if (SERVER_STATUS_CONFIG.endpoint) {
     pill.dataset.status = 'checking'
   }
-  const result = await fetchServerStatus()
+  const result = await fetchServerStatus(isEn.value)
   applyServerStatus(result)
 }
 
@@ -926,11 +934,13 @@ onUnmounted(() => {
     <template #nav-bar-content-after>
       <NavMusicPlayer variant="nav" />
       <NavMuteSwitch variant="nav" />
+      <NavLangSwitch variant="nav" />
     </template>
     <template #nav-screen-content-after>
       <div class="mc-screen-audio-group">
         <NavMusicPlayer variant="screen" />
         <NavMuteSwitch variant="screen" />
+        <NavLangSwitch variant="screen" />
       </div>
     </template>
     <template #aside-outline-after>
@@ -951,20 +961,26 @@ onUnmounted(() => {
             <img
               src="/icons/item__recovery_compass_00.png"
               class="mc-icon"
-              alt="追溯指针"
+              :alt="isEn ? 'Recovery Compass' : '追溯指针'"
               width="48"
               height="48"
             />
           </div>
           <div class="mc-404-code">404</div>
-          <h1 class="mc-404-title">你好像迷路了</h1>
+          <h1 class="mc-404-title">{{ isEn ? 'You seem lost' : '你好像迷路了' }}</h1>
           <p class="mc-404-desc">
-            这个坐标没有加载任何区块。可以回到主页，或直接搜索你要查找的文档。
+            {{
+              isEn
+                ? 'No chunks are loaded at these coordinates. Return home or search the docs.'
+                : '这个坐标没有加载任何区块。可以回到主页，或直接搜索你要查找的文档。'
+            }}
           </p>
           <div class="mc-404-actions">
-            <a href="/" class="mc-404-btn primary">返回 Wiki 主页</a>
+            <a :href="isEn ? '/en/' : '/'" class="mc-404-btn primary">
+              {{ isEn ? 'Back to Wiki Home' : '返回 Wiki 主页' }}
+            </a>
             <button type="button" class="mc-404-btn" @click="openSearch">
-              搜索文档
+              {{ isEn ? 'Search Docs' : '搜索文档' }}
             </button>
           </div>
         </div>
